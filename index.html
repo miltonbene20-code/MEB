@@ -1,29 +1,581 @@
-<!-- ... existing code ... -->
-        <button type="submit" id="auth-submit-btn" class="w-full bg-[#FF6A00] hover:bg-[#E55E00] text-white font-bold text-sm py-3.5 rounded-2xl shadow-orange transition-all">
-          Entrar na conta ↗
-        </button>
-      </form>
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEB — Gestão Financeira para o teu Negócio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            kamba: {
+              orange: '#FF6A00',
+              orangeHover: '#E55E00',
+              bg: '#FAFAFA',
+              card: '#FFFFFF',
+              border: '#E5E5E5',
+              ink: '#111111',
+              muted: '#52525B',
+            },
+          },
+          boxShadow: {
+            soft: '0 8px 30px rgba(17, 17, 17, 0.04)',
+            card: '0 2px 12px rgba(17, 17, 17, 0.03)',
+            orange: '0 10px 24px rgba(255, 106, 0, 0.22)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background-color: #FAFAFA;
+      color: #111111;
+    }
+    body {
+      background-color: #FAFAFA;
+      color: #111111;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.26s ease;
+    }
+    .accordion-item[data-open="true"] .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-item[data-open="true"] .accordion-chevron {
+      transform: rotate(45deg);
+    }
+    .accordion-chevron {
+      transition: transform 0.22s ease;
+    }
+    .prism-stage {
+      perspective: 1100px;
+    }
+    .prism-plane-dark {
+      transform: rotateX(18deg) rotateY(-22deg) rotateZ(8deg);
+      transition: transform 0.45s ease;
+    }
+    .prism-plane-orange {
+      transform: rotateX(14deg) rotateY(-18deg) rotateZ(-6deg) translateZ(28px);
+      transition: transform 0.45s ease;
+    }
+    .prism-stage:hover .prism-plane-dark {
+      transform: rotateX(14deg) rotateY(-16deg) rotateZ(6deg);
+    }
+    .prism-stage:hover .prism-plane-orange {
+      transform: rotateX(10deg) rotateY(-12deg) rotateZ(-4deg) translateZ(34px);
+    }
+    @media print {
+      aside, header, #mobile-bottom-nav, .no-print {
+        display: none !important;
+      }
+      .lg\:pl-64 {
+        padding-left: 0 !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#FAFAFA] text-[#111111] font-sans antialiased">
 
-      <div id="auth-forgot-trigger-wrap" class="mt-3 text-center">
-        <button type="button" id="open-forgot-btn" class="text-xs font-bold text-[#52525B] hover:text-[#FF6A00] transition-colors">
-          Esqueci a palavra-passe
+  <!-- =========================================================
+       VISTA 1: LANDING PAGE PÚBLICA
+       ========================================================= -->
+  <div id="landing-view" class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 bg-[#FAFAFA]/92 backdrop-blur-md border-b border-[#E5E5E5]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+        <a href="#inicio" class="flex items-center gap-2.5 shrink-0" data-brand-logo></a>
+
+        <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-[#52525B]">
+          <a href="#inicio" class="hover:text-[#111111] transition-colors">Início</a>
+          <a href="#funcionalidades" class="hover:text-[#111111] transition-colors">Funcionalidades</a>
+          <a href="#precos" class="hover:text-[#111111] transition-colors">Preços</a>
+        </nav>
+
+        <div class="hidden sm:flex items-center gap-4">
+          <button type="button" data-open-auth="login" class="text-sm font-semibold text-[#111111] hover:text-[#FF6A00] transition-colors px-2 py-2">
+            Entrar
+          </button>
+          <button type="button" data-open-auth="register" class="inline-flex items-center gap-1.5 bg-[#FF6A00] hover:bg-[#E55E00] text-white text-sm font-bold px-4 py-2.5 rounded-2xl shadow-orange transition-all">
+            <span>Começar agora</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+
+        <button type="button" id="mobile-menu-btn" aria-label="Abrir menu" class="sm:hidden p-2.5 rounded-2xl border border-[#E5E5E5] bg-white text-[#111111]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h12" />
+          </svg>
         </button>
       </div>
 
-      <form id="forgot-form" class="hidden mt-5 space-y-3.5">
-        <p class="text-xs text-[#52525B] leading-relaxed">
-          Escreve o email da tua conta. Vais receber um link seguro para escolheres uma nova palavra-passe.
-        </p>
-        <div>
-          <label for="forgot-email-input" class="block text-xs font-bold text-[#111111] mb-1.5">Email da conta</label>
-          <input type="email" id="forgot-email-input" required placeholder="dono@negocio.co.mz" class="w-full px-3.5 py-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+      <div id="mobile-menu" class="hidden sm:hidden border-t border-[#E5E5E5] bg-white px-4 py-4 space-y-3">
+        <a href="#inicio" class="block py-2 text-sm font-semibold text-[#111111]" data-close-mobile-menu>Início</a>
+        <a href="#funcionalidades" class="block py-2 text-sm font-semibold text-[#111111]" data-close-mobile-menu>Funcionalidades</a>
+        <a href="#precos" class="block py-2 text-sm font-semibold text-[#111111]" data-close-mobile-menu>Preços</a>
+        <div class="pt-3 border-t border-[#E5E5E5] flex flex-col gap-2.5">
+          <button type="button" data-open-auth="login" class="w-full py-2.5 text-sm font-bold text-[#111111] rounded-2xl border border-[#E5E5E5]">
+            Entrar
+          </button>
+          <button type="button" data-open-auth="register" class="w-full py-3 text-sm font-bold text-white bg-[#FF6A00] rounded-2xl">
+            Começar agora ↗
+          </button>
         </div>
-        <p id="forgot-message" class="hidden text-xs font-bold rounded-xl px-3 py-2.5 border"></p>
-        <button type="submit" class="w-full bg-[#FF6A00] hover:bg-[#E55E00] text-white font-bold text-sm py-3.5 rounded-2xl shadow-orange transition-all">
-          Enviar link de recuperação ↗
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <section id="inicio" class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-16 sm:pb-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          <div class="lg:col-span-7 animate-fade-up">
+            <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.12em] text-[#FF6A00] mb-5">
+              <span class="w-2 h-2 rounded-full bg-[#FF6A00]"></span>
+              <span>GESTÃO FINANCEIRA PARA O TEU NEGÓCIO</span>
+            </div>
+
+            <h1 class="text-[2.35rem] sm:text-5xl lg:text-[3.7rem] font-extrabold tracking-[-0.035em] leading-[1.06] text-[#111111]">
+              Sabe quanto lucras. Cobra quem te deve.
+              <span class="text-[#FF6A00]">Num só lugar.</span>
+            </h1>
+
+            <p class="mt-5 text-base sm:text-lg text-[#52525B] max-w-xl leading-relaxed font-medium">
+              Regista vendas, controla dívidas e stock e vê o lucro do mês, tudo no telemóvel.
+            </p>
+
+            <div class="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
+              <button type="button" data-open-auth="register" class="inline-flex items-center justify-center gap-2 bg-[#FF6A00] hover:bg-[#E55E00] text-white font-bold text-base px-6 py-3.5 rounded-2xl shadow-orange transition-all">
+                <span>Começar agora</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+              <button type="button" id="hero-demo-btn" class="inline-flex items-center justify-center gap-1.5 text-sm font-bold text-[#111111] hover:text-[#FF6A00] px-3 py-2.5 transition-colors">
+                Experimentar conta demo
+              </button>
+            </div>
+
+            <p class="mt-3 text-xs sm:text-sm font-medium text-[#52525B]">
+              Sem cartão. Cancela quando quiseres.
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 relative flex items-center justify-center">
+            <div class="prism-stage relative w-full max-w-[380px] py-6">
+              <div class="prism-plane-dark absolute -top-2 -left-4 w-56 h-56 sm:w-64 sm:h-64 rounded-[28px] bg-[#111111]/88 border border-white/10 shadow-2xl">
+                <svg class="w-full h-full opacity-25" viewBox="0 0 200 200" fill="none">
+                  <path d="M20 155L75 100L120 130L180 55" stroke="#FF6A00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="180" cy="55" r="7" fill="#FF6A00" />
+                </svg>
+              </div>
+              <div class="prism-plane-orange absolute -bottom-3 -right-3 w-48 h-48 sm:w-52 sm:h-52 rounded-[26px] bg-[#FF6A00]/80 border border-white/25 backdrop-blur-sm"></div>
+
+              <div class="relative z-10 bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-soft">
+                <div class="flex items-center justify-between pb-3.5 border-b border-[#E5E5E5]">
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#52525B]">Mercearia Sommerschield</p>
+                    <p class="text-xs text-[#52525B] mt-0.5" data-today-date>14/12/2026</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-[#FF6A00]/10 text-[#FF6A00]">Hoje</span>
+                </div>
+
+                <div class="mt-4 grid grid-cols-2 gap-3">
+                  <div class="rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] p-3.5">
+                    <p class="text-[11px] font-semibold text-[#52525B]">Vendas de hoje</p>
+                    <p class="text-lg font-extrabold text-[#111111] mt-1">8.450 MT</p>
+                  </div>
+                  <div class="rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] p-3.5">
+                    <p class="text-[11px] font-semibold text-[#52525B]">Lucro do mês</p>
+                    <p class="text-lg font-extrabold text-[#FF6A00] mt-1">42.300 MT</p>
+                  </div>
+                </div>
+
+                <div class="mt-3.5 rounded-2xl border border-[#E5E5E5] p-3.5 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-bold text-[#111111]">Dívida por cobrar</p>
+                    <p class="text-[11px] text-[#52525B]">3 clientes · até 12 dias</p>
+                  </div>
+                  <span class="text-sm font-extrabold text-[#111111]">4.650 MT</span>
+                </div>
+
+                <div class="mt-4 flex items-end justify-between gap-2 h-14 px-1">
+                  <div class="w-full bg-[#E5E5E5] rounded-lg h-[42%]"></div>
+                  <div class="w-full bg-[#E5E5E5] rounded-lg h-[60%]"></div>
+                  <div class="w-full bg-[#E5E5E5] rounded-lg h-[48%]"></div>
+                  <div class="w-full bg-[#111111] rounded-lg h-[74%]"></div>
+                  <div class="w-full bg-[#E5E5E5] rounded-lg h-[55%]"></div>
+                  <div class="w-full bg-[#E5E5E5] rounded-lg h-[82%]"></div>
+                  <div class="w-full bg-[#FF6A00] rounded-lg h-[100%]"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 border-t border-[#E5E5E5]">
+        <div class="max-w-2xl">
+          <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#FF6A00]">• CLAREZA TODOS OS DIAS</p>
+          <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111111]">
+            As dores que <span class="text-[#FF6A00]">resolvemos</span>
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-[#52525B]">
+            Chega de cadernos perdidos, contas de cabeça e dinheiro misturado no bolso.
+          </p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <article class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card hover:border-[#FF6A00]/45 transition-colors">
+            <span class="inline-flex w-10 h-10 rounded-2xl bg-[#FF6A00]/10 text-[#FF6A00] items-center justify-center font-extrabold text-sm">01</span>
+            <h3 class="mt-4 text-lg font-extrabold text-[#111111]">Lucro do mês</h3>
+            <p class="mt-2 text-sm text-[#52525B] leading-relaxed">
+              Vê o que realmente sobra depois das despesas da loja e separa o levantamento do dono.
+            </p>
+          </article>
+
+          <article class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card hover:border-[#FF6A00]/45 transition-colors">
+            <span class="inline-flex w-10 h-10 rounded-2xl bg-[#FF6A00]/10 text-[#FF6A00] items-center justify-center font-extrabold text-sm">02</span>
+            <h3 class="mt-4 text-lg font-extrabold text-[#111111]">Dívidas de clientes</h3>
+            <p class="mt-2 text-sm text-[#52525B] leading-relaxed">
+              Sabe quem levou fiado, há quantos dias está em atraso e cobra com educação pelo WhatsApp.
+            </p>
+          </article>
+
+          <article class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card hover:border-[#FF6A00]/45 transition-colors">
+            <span class="inline-flex w-10 h-10 rounded-2xl bg-[#FF6A00]/10 text-[#FF6A00] items-center justify-center font-extrabold text-sm">03</span>
+            <h3 class="mt-4 text-lg font-extrabold text-[#111111]">Stock</h3>
+            <p class="mt-2 text-sm text-[#52525B] leading-relaxed">
+              Acompanha quantidades, preço de compra e venda e recebe aviso antes do produto acabar.
+            </p>
+          </article>
+
+          <article class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card hover:border-[#FF6A00]/45 transition-colors">
+            <span class="inline-flex w-10 h-10 rounded-2xl bg-[#FF6A00]/10 text-[#FF6A00] items-center justify-center font-extrabold text-sm">04</span>
+            <h3 class="mt-4 text-lg font-extrabold text-[#111111]">Vendas do dia</h3>
+            <p class="mt-2 text-sm text-[#52525B] leading-relaxed">
+              Regista cada venda em segundos no balcão e fecha o caixa com segurança ao fim da tarde.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="funcionalidades" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 border-t border-[#E5E5E5]">
+        <div class="max-w-2xl">
+          <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#FF6A00]">• FEITO PARA O TELEMÓVEL</p>
+          <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111111]">
+            Tudo o que precisas, <span class="text-[#FF6A00]">sem complicação.</span>
+          </h2>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card">
+            <div class="w-10 h-10 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] flex items-center justify-center text-[#FF6A00]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <h3 class="mt-4 text-base font-extrabold text-[#111111]">Vendas em 2 toques</h3>
+            <p class="mt-1.5 text-sm text-[#52525B]">Insere o valor, escolhe pago ou a dever e guarda. Produto e cliente são opcionais.</p>
+          </div>
+
+          <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card">
+            <div class="w-10 h-10 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] flex items-center justify-center text-[#FF6A00]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            </div>
+            <h3 class="mt-4 text-base font-extrabold text-[#111111]">Cobrança por WhatsApp</h3>
+            <p class="mt-1.5 text-sm text-[#52525B]">Abre a conversa no WhatsApp com mensagem pronta, valor exacto em MT e tom educado.</p>
+          </div>
+
+          <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card">
+            <div class="w-10 h-10 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] flex items-center justify-center text-[#FF6A00]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            </div>
+            <h3 class="mt-4 text-base font-extrabold text-[#111111]">Separação de levantamento do dono</h3>
+            <p class="mt-1.5 text-sm text-[#52525B]">Distingue o que pagaste para a loja do dinheiro que tiraste para uso pessoal.</p>
+          </div>
+
+          <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card">
+            <div class="w-10 h-10 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] flex items-center justify-center text-[#FF6A00]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+            </div>
+            <h3 class="mt-4 text-base font-extrabold text-[#111111]">Alertas de stock baixo</h3>
+            <p class="mt-1.5 text-sm text-[#52525B]">Identifica depressa os artigos que precisam de reposição antes de perderes vendas.</p>
+          </div>
+
+          <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card">
+            <div class="w-10 h-10 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] flex items-center justify-center text-[#FF6A00]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="mt-4 text-base font-extrabold text-[#111111]">Agendamentos</h3>
+            <p class="mt-1.5 text-sm text-[#52525B]">Organiza encomendas, entregas e marcações de clientes com confirmação rápida.</p>
+          </div>
+
+          <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-card">
+            <div class="w-10 h-10 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] flex items-center justify-center text-[#FF6A00]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <h3 class="mt-4 text-base font-extrabold text-[#111111]">Relatórios em PDF</h3>
+            <p class="mt-1.5 text-sm text-[#52525B]">Resumo mensal limpo para acompanhar o crescimento ou partilhar com o teu sócio.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="precos" class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 border-t border-[#E5E5E5]">
+        <div class="text-center max-w-xl mx-auto">
+          <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#FF6A00]">• PREÇO SIMPLES E TRANSPARENTE</p>
+          <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#111111]">
+            Um plano único para <span class="text-[#FF6A00]">crescer.</span>
+          </h2>
+
+          <div class="mt-7 inline-flex items-center p-1.5 rounded-2xl bg-white border border-[#E5E5E5] shadow-card">
+            <button type="button" id="billing-monthly" class="px-4 py-2 rounded-xl text-sm font-bold bg-[#111111] text-white transition-all">
+              Mensal
+            </button>
+            <button type="button" id="billing-quarterly" class="px-4 py-2 rounded-xl text-sm font-bold text-[#52525B] hover:text-[#111111] transition-all">
+              Trimestral <span class="text-[#FF6A00] ml-1">Poupa 141 MT</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-10 max-w-md mx-auto bg-white border-2 border-[#FF6A00] rounded-[24px] p-7 sm:p-8 shadow-soft">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold text-[#111111]">Plano Negócio Completo</span>
+            <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-[#FF6A00]/10 text-[#FF6A00]">Sem fidelização</span>
+          </div>
+
+          <div class="mt-5 flex items-baseline gap-2">
+            <span id="price-amount" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#111111]">297 MT</span>
+            <span id="price-period" class="text-sm font-semibold text-[#52525B]">/mês</span>
+          </div>
+          <p id="price-note" class="mt-1.5 text-xs font-semibold text-[#52525B]">
+            Ou 750 MT/trimestre (poupando 141 MT). Pagamento por M-Pesa ou e-Mola.
+          </p>
+
+          <ul class="mt-6 space-y-3 text-sm text-[#111111] font-medium">
+            <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#FF6A00]/10 text-[#FF6A00] flex items-center justify-center text-xs font-extrabold">✓</span> Vendas, despesas e lucro ilimitados</li>
+            <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#FF6A00]/10 text-[#FF6A00] flex items-center justify-center text-xs font-extrabold">✓</span> Controlo de dívidas com cobrança por WhatsApp</li>
+            <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#FF6A00]/10 text-[#FF6A00] flex items-center justify-center text-xs font-extrabold">✓</span> Gestão de stock e alertas de reposição</li>
+            <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#FF6A00]/10 text-[#FF6A00] flex items-center justify-center text-xs font-extrabold">✓</span> Agendamentos e relatórios mensais em PDF</li>
+            <li class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-[#FF6A00]/10 text-[#FF6A00] flex items-center justify-center text-xs font-extrabold">✓</span> Base de dados Supabase isolada por negócio</li>
+          </ul>
+
+          <button type="button" data-open-auth="register" class="mt-7 w-full inline-flex items-center justify-center gap-2 bg-[#FF6A00] hover:bg-[#E55E00] text-white font-bold text-base py-3.5 rounded-2xl shadow-orange transition-all">
+            <span>Começar agora</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20 border-t border-[#E5E5E5]">
+        <div class="text-center">
+          <p class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#FF6A00]">• PERGUNTAS FREQUENTES</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-[-0.03em] text-[#111111]">Dúvidas comuns</h2>
+        </div>
+
+        <div class="mt-9 space-y-3">
+          <div class="accordion-item bg-white border border-[#E5E5E5] rounded-[20px] px-5 sm:px-6 py-4" data-open="true">
+            <button type="button" class="accordion-trigger w-full flex items-center justify-between gap-4 text-left font-bold text-sm sm:text-base text-[#111111]">
+              <span>Como posso pagar a subscrição com M-Pesa ou e-Mola?</span>
+              <span class="accordion-chevron text-[#FF6A00] text-xl font-bold leading-none">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm text-[#52525B] leading-relaxed">
+                  Dentro das Definições encontras os números oficiais de M-Pesa e e-Mola e a referência do teu negócio. Após a transferência de 297 MT (ou 750 MT trimestral), envias o comprovativo por WhatsApp e a conta fica activa no mesmo dia.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item bg-white border border-[#E5E5E5] rounded-[20px] px-5 sm:px-6 py-4" data-open="false">
+            <button type="button" class="accordion-trigger w-full flex items-center justify-between gap-4 text-left font-bold text-sm sm:text-base text-[#111111]">
+              <span>Funciona bem em telemóveis com internet lenta?</span>
+              <span class="accordion-chevron text-[#FF6A00] text-xl font-bold leading-none">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm text-[#52525B] leading-relaxed">
+                  Sim. A interface foi pensada para gastar poucos dados móveis, com fotos comprimidas automaticamente, e sincroniza diretamente com o Supabase.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item bg-white border border-[#E5E5E5] rounded-[20px] px-5 sm:px-6 py-4" data-open="false">
+            <button type="button" class="accordion-trigger w-full flex items-center justify-between gap-4 text-left font-bold text-sm sm:text-base text-[#111111]">
+              <span>Os dados do meu negócio ficam separados e seguros?</span>
+              <span class="accordion-chevron text-[#FF6A00] text-xl font-bold leading-none">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm text-[#52525B] leading-relaxed">
+                  Sim. Cada conta tem o seu registo em <code>negocios</code> e todas as tabelas filtram por <code>negocio_id</code> com Row Level Security no Supabase.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[#E5E5E5] bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5" data-brand-logo></div>
+        <div class="flex flex-wrap items-center justify-center gap-5 text-xs sm:text-sm font-semibold text-[#52525B]">
+          <a href="https://wa.me/258840000000?text=Ol%C3%A1%2C%20quero%20saber%20mais%20sobre%20a%20app%20MEB." target="_blank" rel="noopener noreferrer" class="text-[#111111] hover:text-[#FF6A00] transition-colors">
+            Suporte WhatsApp ↗
+          </a>
+          <span>© 2026 MEB. Todos os direitos reservados.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       VISTA 2: APLICAÇÃO AUTENTICADA
+       ========================================================= -->
+  <div id="app-view" class="hidden min-h-screen bg-[#FAFAFA]">
+    <div class="flex min-h-screen">
+      <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-[#E5E5E5] px-4 py-6">
+        <div class="px-2 flex items-center justify-between">
+          <div class="flex items-center gap-2.5" data-brand-logo></div>
+        </div>
+
+        <nav id="desktop-nav" class="mt-8 flex-1 space-y-1.5 overflow-y-auto"></nav>
+
+        <div class="pt-4 border-t border-[#E5E5E5] space-y-2">
+          <div class="px-3 py-2 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5]">
+            <p id="sidebar-mode-badge" class="text-[10px] font-extrabold uppercase tracking-wider text-[#FF6A00]">Supabase activo</p>
+            <p id="sidebar-user-label" class="text-xs font-bold text-[#111111] truncate mt-0.5">Conta</p>
+          </div>
+          <button type="button" id="logout-btn" class="w-full text-left px-3 py-2.5 rounded-2xl text-xs font-bold text-[#52525B] hover:text-[#111111] hover:bg-[#FAFAFA] transition-colors">
+            Sair da conta
+          </button>
+        </div>
+      </aside>
+
+      <div class="flex-1 lg:pl-64 flex flex-col min-w-0 pb-24 lg:pb-10">
+        <header class="sticky top-0 z-30 bg-[#FAFAFA]/92 backdrop-blur-md border-b border-[#E5E5E5]">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 lg:hidden mb-1">
+                <span class="w-6 h-6 rounded-lg bg-[#FF6A00] text-white font-extrabold text-xs inline-flex items-center justify-center">M</span>
+                <span class="text-xs font-bold"><span class="text-[#111111]">ME</span><span class="text-[#FF6A00]">B</span></span>
+              </div>
+              <h1 id="header-business-name" class="text-lg sm:text-xl font-extrabold text-[#111111] truncate">Mercearia Sommerschield</h1>
+              <p class="text-xs font-semibold text-[#52525B]" data-today-date>14/12/2026</p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="quick-sale-open-btn" class="inline-flex items-center gap-1.5 bg-[#FF6A00] hover:bg-[#E55E00] text-white text-xs sm:text-sm font-bold px-3.5 sm:px-4 py-2.5 rounded-2xl shadow-orange transition-all">
+                <span>+ Registar venda</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main id="app-main" class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-6"></main>
+      </div>
+    </div>
+
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5E5E5] px-2 py-2 flex items-center justify-around"></nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE AUTENTICAÇÃO SUPABASE (ENTRAR / CRIAR / RECUPERAR / NOVA SENHA)
+       ========================================================= -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-[#E5E5E5] rounded-[24px] p-6 sm:p-7 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5" data-brand-logo></div>
+        <button type="button" id="close-auth-modal" aria-label="Fechar" class="w-9 h-9 rounded-2xl border border-[#E5E5E5] text-[#52525B] hover:text-[#111111] font-bold">✕</button>
+      </div>
+
+      <div id="auth-mode-tabs" class="mt-5 grid grid-cols-2 p-1 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5]">
+        <button type="button" id="auth-tab-login" class="py-2 rounded-xl text-xs font-bold bg-white text-[#111111] shadow-card">Entrar</button>
+        <button type="button" id="auth-tab-register" class="py-2 rounded-xl text-xs font-bold text-[#52525B]">Criar conta</button>
+      </div>
+
+      <form id="auth-form" class="mt-5 space-y-3.5">
+        <div id="auth-business-field" class="hidden">
+          <label class="block text-xs font-bold text-[#111111] mb-1.5">Nome do negócio</label>
+          <input type="text" id="auth-business-input" placeholder="Ex: Mercearia Baixa" class="w-full px-3.5 py-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+        </div>
+
+        <div id="auth-email-field">
+          <label class="block text-xs font-bold text-[#111111] mb-1.5">Email</label>
+          <input type="email" id="auth-email-input" required placeholder="dono@negocio.co.mz" class="w-full px-3.5 py-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+        </div>
+
+        <div id="auth-password-field">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-[#111111]">Palavra-passe</label>
+            <button type="button" id="forgot-password-btn" class="text-[11px] font-bold text-[#FF6A00] hover:underline">
+              Esqueci a palavra-passe
+            </button>
+          </div>
+          <input type="password" id="auth-password-input" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+        </div>
+
+        <div id="auth-reset-info" class="hidden rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] p-3 text-xs text-[#52525B] leading-relaxed">
+          Escreve o email da tua conta. Vais receber um link seguro para escolheres uma nova palavra-passe.
+        </div>
+
+        <p id="auth-message" class="hidden text-xs font-bold rounded-xl px-3 py-2.5 border"></p>
+
+        <button type="submit" id="auth-submit-btn" class="w-full bg-[#FF6A00] hover:bg-[#E55E00] text-white font-bold text-sm py-3.5 rounded-2xl shadow-orange transition-all">
+          Entrar na conta ↗
         </button>
-        <button type="button" id="back-to-login-btn" class="w-full py-2 text-xs font-bold text-[#52525B] hover:text-[#111111]">
+
+        <button type="button" id="back-to-login-btn" class="hidden w-full py-2.5 rounded-2xl border border-[#E5E5E5] text-xs font-bold text-[#111111]">
           Voltar para Entrar
+        </button>
+      </form>
+
+      <form id="new-password-form" class="hidden mt-5 space-y-3.5">
+        <div>
+          <h3 class="text-base font-extrabold text-[#111111]">Definir nova palavra-passe</h3>
+          <p class="text-xs text-[#52525B] mt-0.5">Escolhe uma palavra-passe nova com pelo menos 6 caracteres.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#111111] mb-1.5">Nova palavra-passe</label>
+          <input type="password" id="new-password-input" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#111111] mb-1.5">Confirmar nova palavra-passe</label>
+          <input type="password" id="new-password-confirm" required minlength="6" placeholder="Repete a palavra-passe" class="w-full px-3.5 py-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+        </div>
+        <p id="new-password-message" class="hidden text-xs font-bold rounded-xl px-3 py-2.5 border"></p>
+        <button type="submit" class="w-full bg-[#FF6A00] hover:bg-[#E55E00] text-white font-bold text-sm py-3.5 rounded-2xl shadow-orange transition-all">
+          Guardar nova palavra-passe ↗
         </button>
       </form>
 
@@ -36,63 +588,359 @@
   </div>
 
   <!-- =========================================================
-       MODAL: DEFINIR NOVA PALAVRA-PASSE (APÓS LINK DE RECUPERAÇÃO)
+       MODAL RÁPIDO: REGISTAR VENDA EM 2 TOQUES
        ========================================================= -->
-  <div id="recovery-modal" class="hidden fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white border border-[#E5E5E5] rounded-[24px] p-6 sm:p-7 shadow-2xl animate-fade-up">
+  <div id="sale-modal" class="hidden fixed inset-0 z-50 bg-[#111111]/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white border border-[#E5E5E5] rounded-t-[24px] sm:rounded-[24px] p-6 shadow-2xl animate-fade-up">
       <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5" data-brand-logo></div>
-        <button type="button" id="close-recovery-modal" aria-label="Fechar" class="w-9 h-9 rounded-2xl border border-[#E5E5E5] text-[#52525B] hover:text-[#111111] font-bold">✕</button>
+        <h2 class="text-lg font-extrabold text-[#111111]">Registo rápido de venda</h2>
+        <button type="button" id="close-sale-modal" aria-label="Fechar" class="w-9 h-9 rounded-2xl border border-[#E5E5E5] text-[#52525B] font-bold">✕</button>
       </div>
-      <h2 class="mt-5 text-lg font-extrabold text-[#111111]">Definir nova palavra-passe</h2>
-      <p class="mt-1 text-xs text-[#52525B]">Escolhe uma palavra-passe nova com pelo menos 6 caracteres.</p>
-      <form id="recovery-form" class="mt-4 space-y-3.5">
+
+      <form id="quick-sale-form" class="mt-4 space-y-4">
         <div>
-          <label for="recovery-password-input" class="block text-xs font-bold text-[#111111] mb-1.5">Nova palavra-passe</label>
-          <input type="password" id="recovery-password-input" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+          <label class="block text-xs font-bold text-[#111111] mb-1.5">Valor em Meticais (MT)</label>
+          <input type="number" id="sale-amount" required min="1" step="1" placeholder="Ex: 1250" class="w-full px-4 py-3.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-xl font-extrabold text-[#111111] focus:outline-none focus:border-[#FF6A00]" />
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button type="button" data-quick-amount="250" class="px-3 py-1.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs font-bold hover:border-[#FF6A00]">+250 MT</button>
+            <button type="button" data-quick-amount="500" class="px-3 py-1.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs font-bold hover:border-[#FF6A00]">+500 MT</button>
+            <button type="button" data-quick-amount="1250" class="px-3 py-1.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs font-bold hover:border-[#FF6A00]">+1.250 MT</button>
+          </div>
         </div>
-        <div>
-          <label for="recovery-password-confirm" class="block text-xs font-bold text-[#111111] mb-1.5">Confirmar nova palavra-passe</label>
-          <input type="password" id="recovery-password-confirm" required minlength="6" placeholder="Repete a palavra-passe" class="w-full px-3.5 py-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="sale-status-paid" class="py-3 rounded-2xl text-xs font-extrabold bg-[#111111] text-white border border-[#111111]">
+            Pago agora
+          </button>
+          <button type="button" id="sale-status-debt" class="py-3 rounded-2xl text-xs font-extrabold bg-[#FAFAFA] text-[#52525B] border border-[#E5E5E5]">
+            A dever (dívida)
+          </button>
         </div>
-        <p id="recovery-message" class="hidden text-xs font-bold rounded-xl px-3 py-2.5 border"></p>
-        <button type="submit" class="w-full bg-[#FF6A00] hover:bg-[#E55E00] text-white font-bold text-sm py-3.5 rounded-2xl shadow-orange transition-all">
-          Guardar nova palavra-passe ↗
-        </button>
-      </form>
-    </div>
-  </div>
-<!-- ... existing code ... -->
+
         <div>
           <label class="block text-xs font-bold text-[#52525B] mb-1">Produto (opcional — reduz stock)</label>
           <select id="sale-product-select" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]">
             <option value="">Venda livre (sem produto)</option>
           </select>
-          <div id="sale-product-preview" class="hidden mt-2 flex items-center gap-2.5 p-2 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5]">
-            <img id="sale-product-thumb" src="" alt="Foto do produto" class="w-9 h-9 rounded-lg object-cover border border-[#E5E5E5] shrink-0" />
-            <div class="min-w-0">
-              <p id="sale-product-preview-name" class="text-xs font-extrabold text-[#111111] truncate"></p>
-              <p id="sale-product-preview-meta" class="text-[11px] font-semibold text-[#52525B]"></p>
-            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#52525B] mb-1">Cliente (opcional)</label>
+            <input type="text" id="sale-customer-name" list="customer-suggestions" placeholder="Ex: Carlos Sitoe" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+            <datalist id="customer-suggestions"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#52525B] mb-1">Telefone (opcional)</label>
+            <input type="tel" id="sale-customer-phone" placeholder="Ex: 258842110456" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
           </div>
         </div>
-<!-- ... existing code ... -->
+
+        <button type="submit" class="w-full bg-[#FF6A00] hover:bg-[#E55E00] text-white font-bold text-sm py-3.5 rounded-2xl shadow-orange transition-all">
+          Guardar venda ↗
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast discreto -->
+  <div id="toast" class="hidden fixed top-5 right-5 z-50 bg-[#111111] text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-xl"></div>
+
+  <script>
+    /* =========================================================
+       CONFIGURAÇÃO EXATA DO SUPABASE E ADMINISTRADORES
+       ========================================================= */
     const SUPABASE_URL = 'https://vtihdrwwkottsztrlpnz.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LD4HOF5v43RuESK3g-Aqqw_u6cfYEdC';
-    const SUPABASE_ANON_KEY = SUPABASE_KEY;
     const ADMIN_EMAILS = ['miltonenoque@gmail.com'];
 
     const supabaseClient = window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
       : null;
-<!-- ... existing code ... -->
+
+    function isAdminUser() {
+      if (state.isDemo) return true;
+      const email = ((state.user && state.user.email) || '').toLowerCase().trim();
+      return ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(email);
+    }
+
+    /* =========================================================
+       TEXTOS DE AJUDA (? Como preencher) POR SECÇÃO
+       ========================================================= */
+    const SECTION_HELP = {
+      dashboard: {
+        titulo: 'Como ler o Dashboard',
+        itens: [
+          'Vendas de hoje: soma tudo o que registaste hoje (pago e a dever).',
+          'Despesas de hoje: mostra apenas gastos da loja e separa o levantamento do dono.',
+          'Lucro do mês: vendas do mês menos despesas do negócio (não desconta dinheiro pessoal).',
+        ],
+        exemplo: 'Exemplo: se vendeste 8.450 MT hoje e gastaste 1.400 MT no fornecedor, o levantamento pessoal de 850 MT aparece separado para não confundir o lucro.',
+      },
+      vendas: {
+        titulo: 'Como registar e filtrar vendas',
+        itens: [
+          'Usa o botão laranja "+ Registar venda" no topo para lançar uma venda em segundos.',
+          'Escolhe "Pago agora" quando o cliente paga no acto, ou "A dever" para criar dívida automática.',
+          'Alterna entre Dia, Semana e Mês para conferir o total do período.',
+        ],
+        exemplo: 'Exemplo: 1.250 MT em "A dever" para Carlos Sitoe entra logo nas Vendas e também em Dívidas.',
+      },
+      dividas: {
+        titulo: 'Como cobrar dívidas',
+        itens: [
+          'Cada cartão mostra o valor pendente e os dias em atraso.',
+          'Clica em "Cobrar por WhatsApp" para abrir a mensagem já preenchida com o valor exacto em MT.',
+          'Quando o cliente pagar, clica em "Marcar como paga".',
+        ],
+        exemplo: 'Exemplo: se Helena Machel pagar 1.500 MT por M-Pesa, marca como paga e ela sai logo da lista de pendentes.',
+      },
+      despesas: {
+        titulo: 'Como preencher Despesas',
+        itens: [
+          'Categoria / Descrição: escreve em que gastaste o dinheiro.',
+          'Valor (MT): coloca o montante gasto em Meticais.',
+          'Levantamento do dono: marca esta caixa apenas quando tirares dinheiro para uso pessoal.',
+        ],
+        exemplo: 'Exemplo: "Energia (Credelec)" de 1.500 MT fica desmarcado; "Transporte e almoço" de 850 MT fica marcado como levantamento do dono.',
+      },
+      stock: {
+        titulo: 'Como preencher Adicionar produto',
+        itens: [
+          'Nome do produto: como queres ver o artigo na lista e nas vendas.',
+          'Quantidade atual: quantas unidades tens neste momento na loja.',
+          'Stock mínimo: número que dispara o aviso "Stock baixo" (ex: 5).',
+          'Preço de compra (MT): quanto pagas por 1 unidade ao fornecedor.',
+          'Preço de venda (MT): por quanto vendes 1 unidade ao cliente.',
+          'Foto do produto (opcional): tira foto ou escolhe da galeria; é comprimida automaticamente para gastar poucos dados.',
+        ],
+        exemplo: 'Exemplo: Arroz 5kg | Quantidade atual: 20 | Stock mínimo: 5 | Compra: 320 MT | Venda: 380 MT.',
+      },
+      agendamentos: {
+        titulo: 'Como preencher Agendamentos',
+        itens: [
+          'Nome do cliente e Telefone: usados para enviar confirmação por WhatsApp.',
+          'Serviço ou encomenda: o que vai ser entregue ou atendido.',
+          'Data e hora: dia e hora combinados com o cliente.',
+        ],
+        exemplo: 'Exemplo: Amina Bila | 258847993210 | Entrega de 2 sacos de arroz | hoje às 16:30.',
+      },
+      relatorios: {
+        titulo: 'Como usar os Relatórios',
+        itens: [
+          'Confere a faturação, despesas da loja e lucro líquido do mês.',
+          'Vê o resumo diário e os artigos mais vendidos.',
+          'Clica em "Exportar PDF" para imprimir ou guardar no telemóvel.',
+        ],
+        exemplo: 'Exemplo: no fim do mês, exporta o PDF para guardar o fecho ou partilhar com o sócio.',
+      },
+      definicoes: {
+        titulo: 'Como configurar o negócio',
+        itens: [
+          'Nome do negócio: aparece no topo da app e nas mensagens de WhatsApp.',
+          'WhatsApp do negócio: número com indicativo 258 (sem espaços).',
+          'Plano: escolhe entre Mensal (297 MT) ou Trimestral (750 MT).',
+        ],
+        exemplo: 'Exemplo: 258843210987 para o WhatsApp da loja.',
+      },
+      admin: {
+        titulo: 'Como usar o painel Admin',
+        itens: [
+          'Este painel aparece apenas para os emails autorizados em ADMIN_EMAILS (miltonenoque@gmail.com).',
+          'Pesquisa negócios por nome ou email e acompanha o estado da subscrição.',
+          'Altera o estado entre ativo, pendente ou suspenso após confirmar o pagamento M-Pesa/e-Mola.',
+        ],
+        exemplo: 'Exemplo: quando um cliente enviar comprovativo de 297 MT, muda o estado para "ativo" e define a validade.',
+      },
+    };
+
+    function renderHelpHeader(sectionKey, titleText, subtitleText = '') {
+      const help = SECTION_HELP[sectionKey];
+      const isOpen = !!state.helpOpen[sectionKey];
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#111111]">${escapeHtml(titleText)}</h2>
+              ${subtitleText ? `<p class="text-xs font-medium text-[#52525B] mt-0.5">${subtitleText}</p>` : ''}
+            </div>
+            ${help ? `
+              <button type="button" data-toggle-help="${sectionKey}" class="no-print shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${
+                isOpen ? 'border-[#FF6A00] bg-[#FF6A00]/10 text-[#FF6A00]' : 'border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] hover:border-[#FF6A00]'
+              } text-xs font-bold transition-colors">
+                <span>? Como preencher</span>
+              </button>
+            ` : ''}
+          </div>
+          ${help && isOpen ? `
+            <div class="no-print rounded-2xl border border-[#FF6A00]/40 bg-[#FF6A00]/[0.05] p-4 text-xs text-[#111111] space-y-2 animate-fade-up">
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-extrabold text-[#FF6A00]">${escapeHtml(help.titulo)}</p>
+                <button type="button" data-toggle-help="${sectionKey}" class="text-[11px] font-bold text-[#52525B] hover:text-[#111111]">Fechar</button>
+              </div>
+              <ul class="space-y-1 list-disc pl-4 text-[#111111]/90 leading-relaxed">
+                ${help.itens.map((it) => `<li>${escapeHtml(it)}</li>`).join('')}
+              </ul>
+              <p class="pt-1 font-semibold text-[#52525B]">${escapeHtml(help.exemplo)}</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       UTILITÁRIOS DE FORMATAÇÃO MOÇAMBIQUE (MT & dd/mm/aaaa)
+       ========================================================= */
+    function formatMT(value) {
+      const num = Math.round(Number(value) || 0);
+      const sign = num < 0 ? '-' : '';
+      const absStr = String(Math.abs(num)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return `${sign}${absStr} MT`;
+    }
+
+    function formatDateMZ(dateInput = new Date()) {
+      const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+      if (Number.isNaN(d.getTime())) return '14/12/2026';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function isoDateOffset(daysAgo = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function toLocalISODate(ts) {
+      if (!ts) return isoDateOffset(0);
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return String(ts).slice(0, 10);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function calcDaysOverdue(vencimento) {
+      if (!vencimento) return 0;
+      const due = new Date(`${String(vencimento).slice(0, 10)}T00:00:00`);
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const diff = Math.floor((now - due) / 86400000);
+      return Math.max(0, diff);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function compressImageFile(file, maxSize = 420, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Formato de imagem inválido.'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxSize) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else if (h >= w && h > maxSize) {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =========================================================
+       DADOS DE DEMONSTRAÇÃO LOCAL (SEM EXIGIR LOGIN)
+       ========================================================= */
+    function createDemoState() {
+      const todayISO = isoDateOffset(0);
+      return {
+        negocio: {
+          id: 'demo-negocio',
+          nome: 'Mercearia Sommerschield',
+          whatsapp: '258843210987',
+          plano: 'mensal',
+          estado_subscricao: 'ativo',
+        },
+        clientes: [
+          { id: 'c1', nome: 'Carlos Sitoe', telefone: '258842110456' },
+          { id: 'c2', nome: 'Helena Machel', telefone: '258823449102' },
+          { id: 'c3', nome: 'Rui Cossa', telefone: '258865120884' },
+          { id: 'c4', nome: 'Amina Bila', telefone: '258847993210' },
+        ],
         produtos: [
           { id: 'p1', nome: 'Arroz 5kg', quantidade: 14, stock_minimo: 5, preco_compra: 310, preco_venda: 390, foto_url: '' },
           { id: 'p2', nome: 'Óleo alimentar 2L', quantidade: 3, stock_minimo: 6, preco_compra: 220, preco_venda: 280, foto_url: '' },
           { id: 'p3', nome: 'Açúcar castanho 2kg', quantidade: 4, stock_minimo: 6, preco_compra: 145, preco_venda: 190, foto_url: '' },
           { id: 'p4', nome: 'Farinha de milho 5kg', quantidade: 11, stock_minimo: 5, preco_compra: 260, preco_venda: 330, foto_url: '' },
         ],
-<!-- ... existing code ... -->
+        vendas: [
+          { id: 'v1', cliente_id: 'c4', produto_id: 'p1', valor: 2450, estado: 'pago', criado_em: `${todayISO}T09:15:00Z` },
+          { id: 'v2', cliente_id: null, produto_id: 'p4', valor: 1800, estado: 'pago', criado_em: `${todayISO}T11:20:00Z` },
+          { id: 'v3', cliente_id: 'c1', produto_id: 'p2', valor: 1250, estado: 'divida', criado_em: `${todayISO}T12:45:00Z` },
+          { id: 'v4', cliente_id: null, produto_id: 'p1', valor: 2950, estado: 'pago', criado_em: `${todayISO}T13:30:00Z` },
+          { id: 'v5', cliente_id: null, produto_id: 'p1', valor: 6900, estado: 'pago', criado_em: `${isoDateOffset(1)}T16:00:00Z` },
+          { id: 'v6', cliente_id: null, produto_id: 'p4', valor: 5400, estado: 'pago', criado_em: `${isoDateOffset(2)}T16:00:00Z` },
+          { id: 'v7', cliente_id: null, produto_id: 'p2', valor: 7200, estado: 'pago', criado_em: `${isoDateOffset(3)}T16:00:00Z` },
+          { id: 'v8', cliente_id: null, produto_id: 'p3', valor: 4850, estado: 'pago', criado_em: `${isoDateOffset(4)}T16:00:00Z` },
+          { id: 'v9', cliente_id: null, produto_id: 'p1', valor: 6150, estado: 'pago', criado_em: `${isoDateOffset(5)}T16:00:00Z` },
+          { id: 'v10', cliente_id: null, produto_id: 'p4', valor: 4300, estado: 'pago', criado_em: `${isoDateOffset(6)}T16:00:00Z` },
+        ],
+        dividas: [
+          { id: 'dv1', cliente_id: 'c1', venda_id: 'v3', valor: 1950, vencimento: isoDateOffset(9), paga: false },
+          { id: 'dv2', cliente_id: 'c2', venda_id: null, valor: 1500, vencimento: isoDateOffset(12), paga: false },
+          { id: 'dv3', cliente_id: 'c3', venda_id: null, valor: 1200, vencimento: isoDateOffset(4), paga: false },
+        ],
+        despesas: [
+          { id: 'd1', categoria: 'Fornecedor — Pão e ovos', levantamento_dono: false, valor: 1400, criado_em: `${todayISO}T08:00:00Z` },
+          { id: 'd2', categoria: 'Transporte e almoço', levantamento_dono: true, valor: 850, criado_em: `${todayISO}T12:10:00Z` },
+          { id: 'd3', categoria: 'Energia (Credelec)', levantamento_dono: false, valor: 1500, criado_em: `${isoDateOffset(3)}T10:00:00Z` },
+        ],
+        agendamentos: [
+          { id: 'a1', cliente_id: 'c4', servico: 'Entrega de 2 sacos de arroz', data_hora: `${todayISO}T16:30:00`, confirmado: false },
+          { id: 'a2', cliente_id: 'c3', servico: 'Levantamento de encomenda', data_hora: `${isoDateOffset(-1)}T10:00:00`, confirmado: true },
+        ],
+        adminBusinesses: [
+          { id: 'demo-negocio', nome: 'Mercearia Sommerschield', email: 'miltonenoque@gmail.com', plano: 'mensal', estado_subscricao: 'ativo', subscricao_ate: isoDateOffset(-20) },
+          { id: 'adm-2', nome: 'Barbearia Polana', email: 'polana@exemplo.co.mz', plano: 'trimestral', estado_subscricao: 'ativo', subscricao_ate: isoDateOffset(-55) },
+          { id: 'adm-3', nome: 'Banca Zimpeto Frescos', email: 'zimpeto@exemplo.co.mz', plano: 'mensal', estado_subscricao: 'pendente', subscricao_ate: isoDateOffset(2) },
+        ],
+      };
+    }
+
     const state = {
       activeTab: 'dashboard',
       salesFilter: 'dia',
@@ -113,233 +961,102 @@
       adminBusinesses: [],
     };
 
-    const SECTION_HELP = {
-      dashboard: {
-        titulo: 'Como ler o Dashboard',
-        itens: [
-          'Vendas de hoje: soma tudo o que registaste hoje (pago e a dever).',
-          'Despesas de hoje: mostra apenas gastos da loja e separa o levantamento do dono.',
-          'Lucro do mês: vendas do mês menos despesas do negócio (não desconta dinheiro pessoal).',
-        ],
-        exemplo: 'Exemplo: se vendeste 8.450 MT hoje e gastaste 1.400 MT no fornecedor, o levantamento pessoal de 850 MT aparece separado para não confundir o lucro.',
-      },
-      vendas: {
-        titulo: 'Como registar e filtrar vendas',
-        itens: [
-          'Toca em "+ Registar venda" no topo, escreve o valor em MT e escolhe "Pago agora" ou "A dever (dívida)".',
-          'Se escolheres um produto do Stock, a quantidade em loja baixa automaticamente 1 unidade.',
-          'Usa os botões Dia, Semana ou Mês para conferir o total vendido.',
-        ],
-        exemplo: 'Exemplo: valor 1.250 MT, estado "A dever (dívida)", cliente "Carlos Sitoe", telefone "258842110456" — cria logo a venda e a dívida.',
-      },
-      dividas: {
-        titulo: 'Como controlar e cobrar dívidas',
-        itens: [
-          'Cada venda marcada como "A dever" entra automaticamente nesta lista com os dias em atraso.',
-          'Usa "Cobrar por WhatsApp ↗" para abrir uma mensagem educada com o valor exacto em MT.',
-          'Quando o cliente pagar, toca em "Marcar como paga".',
-        ],
-        exemplo: 'Exemplo: dívida de 1.950 MT de Carlos Sitoe há 9 dias — toca em Cobrar por WhatsApp e envia o lembrete pronto.',
-      },
-      despesas: {
-        titulo: 'Como preencher despesas e levantamentos',
-        itens: [
-          'Categoria / Descrição: o motivo da saída de dinheiro (ex: Energia Credelec, Renda, Fornecedor).',
-          'Valor (MT): quanto saiu em Meticais.',
-          'Marca "Levantamento do dono" sempre que tirares dinheiro para uso pessoal ou família.',
-        ],
-        exemplo: 'Exemplo: "Energia (Credelec)", 1.500 MT, caixa desmarcada (despesa do negócio). Para almoço pessoal: 350 MT com a caixa marcada.',
-      },
-      stock: {
-        titulo: 'Como preencher cada campo do Stock',
-        itens: [
-          'Nome do produto: como identificas o artigo no balcão.',
-          'Quantidade atual: quantas unidades tens hoje na loja.',
-          'Stock mínimo (alerta): quando chegar a este número ou menos, aparece o aviso "Stock baixo".',
-          'Preço de compra (MT) e Preço de venda (MT): custo por unidade e preço cobrado ao cliente.',
-          'Foto do produto (opcional): é comprimida automaticamente no telemóvel para gastar poucos dados.',
-        ],
-        exemplo: 'Exemplo prático: Arroz 5kg, quantidade 20, stock mínimo 5, compra 320 MT, venda 380 MT.',
-      },
-      agendamentos: {
-        titulo: 'Como preencher agendamentos',
-        itens: [
-          'Nome do cliente e Telefone: quem vai receber a entrega ou serviço (com indicativo 258).',
-          'Serviço ou encomenda: resumo curto do pedido.',
-          'Data e hora: quando deve acontecer; depois usa "Confirmar por WhatsApp ↗".',
-        ],
-        exemplo: 'Exemplo: cliente "Amina Bila", telefone "258847993210", serviço "Entrega de 2 sacos de arroz", hoje às 16:30.',
-      },
-      relatorios: {
-        titulo: 'Como usar os relatórios',
-        itens: [
-          'Confere a faturação do mês, as despesas da loja e o lucro líquido.',
-          'Vê o resumo por dia e os produtos mais vendidos.',
-          'Toca em "Exportar PDF" para imprimir ou guardar no telemóvel como PDF.',
-        ],
-        exemplo: 'Exemplo: no fim do mês, toca em "Exportar PDF" e escolhe "Guardar como PDF" no telemóvel.',
-      },
-      definicoes: {
-        titulo: 'Como atualizar dados e subscrição',
-        itens: [
-          'Nome do negócio: aparece no topo da app e nas mensagens enviadas por WhatsApp.',
-          'WhatsApp do negócio: número de contacto da loja com indicativo 258.',
-          'Plano: escolhe Mensal (297 MT/mês) ou Trimestral (750 MT/trimestre) e segue as instruções de M-Pesa ou e-Mola.',
-        ],
-        exemplo: 'Exemplo: Nome "Mercearia Polana", WhatsApp "258843210987", Plano "Mensal — 297 MT/mês".',
-      },
-      admin: {
-        titulo: 'Como gerir contas no painel Admin',
-        itens: [
-          'Pesquisa pelo nome do negócio ou pelo email do dono.',
-          'Depois de confirmar o pagamento por M-Pesa ou e-Mola, toca em "Ativar +30 dias".',
-          'Usa "Marcar pendente" ou "Suspender" para atualizar o estado da subscrição.',
-        ],
-        exemplo: 'Exemplo: procura "Mercearia Polana", confirma o comprovativo de 297 MT e toca em "Ativar +30 dias".',
-      },
-    };
-
-    function isAdminUser() {
-      if (state.isDemo) return true;
-      const email = ((state.user && state.user.email) || '').trim().toLowerCase();
-      return ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(email);
-    }
-
-    function renderHelpBar(sectionId) {
-      const info = SECTION_HELP[sectionId];
-      if (!info) return '';
-      const isOpen = !!state.helpOpen[sectionId];
-      return `
-        <div class="no-print">
-          <div class="flex justify-end">
-            <button type="button" data-toggle-help="${sectionId}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${
-              isOpen ? 'border-[#FF6A00] text-[#FF6A00] bg-white' : 'border-[#E5E5E5] text-[#52525B] bg-white hover:text-[#111111]'
-            } text-xs font-bold shadow-card transition-colors">
-              <span>? Como preencher</span>
-            </button>
-          </div>
-          ${isOpen ? `
-            <div class="mt-2.5 rounded-[20px] border border-[#FF6A00]/40 bg-white p-4 sm:p-5 shadow-card animate-fade-up">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-extrabold text-[#111111]">${escapeHtml(info.titulo)}</h3>
-                <button type="button" data-toggle-help="${sectionId}" class="text-xs font-bold text-[#52525B] hover:text-[#111111]">Fechar</button>
-              </div>
-              <ul class="mt-2.5 space-y-1.5 text-xs text-[#52525B] leading-relaxed list-disc pl-4">
-                ${info.itens.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-              </ul>
-              <p class="mt-3 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] px-3 py-2 text-xs font-semibold text-[#111111]">
-                ${escapeHtml(info.exemplo)}
-              </p>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function compressImageFile(file, maxSize = 480, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Formato de imagem inválido.'));
-          img.onload = () => {
-            let width = img.width;
-            let height = img.height;
-            if (width > maxSize || height > maxSize) {
-              if (width >= height) {
-                height = Math.round((height * maxSize) / width);
-                width = maxSize;
-              } else {
-                width = Math.round((width * maxSize) / height);
-                height = maxSize;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, width, height);
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
+    function renderBrand() {
+      document.querySelectorAll('[data-brand-logo]').forEach((el) => {
+        el.innerHTML = `
+          <span class="w-9 h-9 rounded-xl bg-[#FF6A00] text-white font-extrabold text-lg inline-flex items-center justify-center shadow-sm">M</span>
+          <span class="text-xl font-extrabold tracking-tight leading-none">
+            <span class="text-[#111111]">ME</span><span class="text-[#FF6A00]">B</span>
+          </span>
+        `;
       });
+      document.querySelectorAll('[data-today-date]').forEach((el) => {
+        el.textContent = formatDateMZ(new Date());
+      });
+      const headerBiz = document.getElementById('header-business-name');
+      if (headerBiz && state.negocio) {
+        headerBiz.textContent = state.negocio.nome || 'O meu negócio';
+      }
     }
 
-    function createDemoAdminBusinesses() {
-      const plus30 = new Date();
-      plus30.setDate(plus30.getDate() + 24);
-      const plus60 = new Date();
-      plus60.setDate(plus60.getDate() + 68);
-      return [
-        {
-          id: 'demo-negocio',
-          nome: 'Mercearia Sommerschield',
-          email: 'demo@meb.co.mz',
+    /* =========================================================
+       SINCRONIZAÇÃO REAL COM SUPABASE (ISOLADA POR negocio_id)
+       ========================================================= */
+    async function ensureBusinessForUser(user, preferredName = '') {
+      const { data: existing, error: selError } = await supabaseClient
+        .from('negocios')
+        .select('*')
+        .eq('owner_id', user.id)
+        .order('created_at', { ascending: true })
+        .limit(1);
+
+      if (selError) throw selError;
+      if (existing && existing.length > 0) {
+        return existing[0];
+      }
+
+      const fallbackName = (user.email || 'meu-negocio').split('@')[0];
+      const finalName = preferredName.trim() || fallbackName;
+      const { data: created, error: insError } = await supabaseClient
+        .from('negocios')
+        .insert({
+          owner_id: user.id,
+          nome: finalName,
           plano: 'mensal',
-          estado_subscricao: 'ativo',
-          subscricao_ate: plus30.toISOString().slice(0, 10),
-        },
-        {
-          id: 'demo-b2',
-          nome: 'Mercearia Polana',
-          email: 'miltonenoque@gmail.com',
-          plano: 'trimestral',
-          estado_subscricao: 'ativo',
-          subscricao_ate: plus60.toISOString().slice(0, 10),
-        },
-        {
-          id: 'demo-b3',
-          nome: 'Ferragem Xipamanine',
-          email: 'caixa@xipamanine.co.mz',
-          plano: 'mensal',
-          estado_subscricao: 'pendente',
-          subscricao_ate: null,
-        },
-        {
-          id: 'demo-b4',
-          nome: 'Salão Matola Rio',
-          email: 'contacto@matolario.co.mz',
-          plano: 'mensal',
-          estado_subscricao: 'suspenso',
-          subscricao_ate: isoDateOffset(5),
-        },
-      ];
+        })
+        .select()
+        .single();
+
+      if (insError) throw insError;
+      return created;
+    }
+
+    async function loadBusinessData() {
+      if (state.isDemo || !supabaseClient || !state.negocio) return;
+      const nid = state.negocio.id;
+      const [cRes, pRes, vRes, dvRes, dRes, aRes] = await Promise.all([
+        supabaseClient.from('clientes').select('*').eq('negocio_id', nid).order('created_at', { ascending: false }),
+        supabaseClient.from('produtos').select('*').eq('negocio_id', nid).order('nome', { ascending: true }),
+        supabaseClient.from('vendas').select('*').eq('negocio_id', nid).order('criado_em', { ascending: false }),
+        supabaseClient.from('dividas').select('*').eq('negocio_id', nid).order('vencimento', { ascending: true }),
+        supabaseClient.from('despesas').select('*').eq('negocio_id', nid).order('criado_em', { ascending: false }),
+        supabaseClient.from('agendamentos').select('*').eq('negocio_id', nid).order('data_hora', { ascending: true }),
+      ]);
+
+      const firstErr = cRes.error || pRes.error || vRes.error || dvRes.error || dRes.error || aRes.error;
+      if (firstErr) {
+        showToast(`Erro ao carregar dados: ${firstErr.message}`);
+        return;
+      }
+
+      state.clientes = cRes.data || [];
+      state.produtos = pRes.data || [];
+      state.vendas = vRes.data || [];
+      state.dividas = dvRes.data || [];
+      state.despesas = dRes.data || [];
+      state.agendamentos = aRes.data || [];
+
+      if (isAdminUser()) {
+        await loadAdminBusinesses();
+      }
     }
 
     async function loadAdminBusinesses() {
-      if (state.isDemo || !supabaseClient) {
-        if (state.adminBusinesses.length === 0) {
-          state.adminBusinesses = createDemoAdminBusinesses();
-        }
-        return;
-      }
+      if (state.isDemo || !supabaseClient || !isAdminUser()) return;
       const { data, error } = await supabaseClient
         .from('negocios')
         .select('*')
         .order('created_at', { ascending: false });
-
-      if (error) {
-        showToast(`Aviso Admin: ${error.message}`);
-        return;
+      if (!error && Array.isArray(data)) {
+        state.adminBusinesses = data;
       }
-      state.adminBusinesses = data || [];
     }
-<!-- ... existing code ... -->
+
     async function enterAuthenticatedSession(user, preferredBusinessName = '') {
       state.isDemo = false;
       state.user = user;
       state.negocio = await ensureBusinessForUser(user, preferredBusinessName);
       await loadBusinessData();
-      if (isAdminUser()) {
-        await loadAdminBusinesses();
-      } else if (state.activeTab === 'admin') {
-        state.activeTab = 'dashboard';
-      }
       document.getElementById('sidebar-mode-badge').textContent = 'Supabase ligado';
       document.getElementById('sidebar-user-label').textContent = user.email || state.negocio.nome;
       document.getElementById('auth-modal').classList.add('hidden');
@@ -360,7 +1077,7 @@
       state.dividas = demo.dividas;
       state.despesas = demo.despesas;
       state.agendamentos = demo.agendamentos;
-      state.adminBusinesses = createDemoAdminBusinesses();
+      state.adminBusinesses = demo.adminBusinesses;
       document.getElementById('sidebar-mode-badge').textContent = 'Modo demo local';
       document.getElementById('sidebar-user-label').textContent = 'Conta demo · Maputo';
       document.getElementById('auth-modal').classList.add('hidden');
@@ -369,7 +1086,29 @@
       renderApp();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-<!-- ... existing code ... -->
+
+    function getClienteById(id) {
+      return state.clientes.find((c) => c.id === id) || null;
+    }
+
+    function getProdutoById(id) {
+      return state.produtos.find((p) => p.id === id) || null;
+    }
+
+    function buildWhatsAppDebtUrl(divida) {
+      const cliente = getClienteById(divida.cliente_id);
+      const nomeCliente = cliente ? cliente.nome : 'Cliente';
+      const rawPhone = (cliente && cliente.telefone) || (state.negocio && state.negocio.whatsapp) || '258840000000';
+      const phone = String(rawPhone).replace(/\D/g, '') || '258840000000';
+      const dias = calcDaysOverdue(divida.vencimento);
+      const bizName = (state.negocio && state.negocio.nome) || 'MEB';
+      const msg = `Olá ${nomeCliente}, tudo bem? Daqui fala ${bizName}. Passamos apenas para lembrar com simpatia o valor pendente de ${formatMT(divida.valor)} (${dias} dias). Quando lhe der jeito, pode acertar na loja ou por M-Pesa/e-Mola. Muito obrigado!`;
+      return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+    }
+
+    /* =========================================================
+       NAVEGAÇÃO DA APP
+       ========================================================= */
     const NAV_ITEMS = [
       { id: 'dashboard', label: 'Dashboard', mobile: true, icon: 'M3 12l9-9 9 9M5 10v10h14V10' },
       { id: 'vendas', label: 'Vendas', mobile: true, icon: 'M12 8c-2.2 0-4 1.3-4 3s1.8 3 4 3 4 1.3 4 3-1.8 3-4 3m0-12V5m0 14v-2' },
@@ -379,16 +1118,11 @@
       { id: 'agendamentos', label: 'Agendamentos', mobile: false, icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
       { id: 'relatorios', label: 'Relatórios', mobile: false, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586L19 8.414V19a2 2 0 01-2 2z' },
       { id: 'definicoes', label: 'Definições', mobile: true, icon: 'M10.325 4.317a1.724 1.724 0 013.35 0l.42 1.26a1.724 1.724 0 001.066 1.066l1.26.42a1.724 1.724 0 010 3.35l-1.26.42a1.724 1.724 0 00-1.066 1.066l-.42 1.26a1.724 1.724 0 01-3.35 0l-.42-1.26a1.724 1.724 0 00-1.066-1.066l-1.26-.42a1.724 1.724 0 010-3.35l1.26-.42a1.724 1.724 0 001.066-1.066l.42-1.26z' },
-      { id: 'admin', label: 'Admin', mobile: true, adminOnly: true, icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' },
+      { id: 'admin', label: 'Admin', mobile: false, adminOnly: true, icon: 'M12 2l7 4v6c0 5-3.5 9.4-7 10-3.5-.6-7-5-7-10V6l7-4z' },
     ];
 
-    function getVisibleNavItems() {
-      const canAdmin = isAdminUser();
-      return NAV_ITEMS.filter((item) => !item.adminOnly || canAdmin);
-    }
-
     function renderNavigation() {
-      const visibleItems = getVisibleNavItems();
+      const visibleItems = NAV_ITEMS.filter((i) => !i.adminOnly || isAdminUser());
       const desktopNav = document.getElementById('desktop-nav');
       desktopNav.innerHTML = visibleItems.map((item) => {
         const active = state.activeTab === item.id;
@@ -410,7 +1144,7 @@
       mobileNav.innerHTML = visibleItems.filter((i) => i.mobile).map((item) => {
         const active = state.activeTab === item.id;
         return `
-          <button type="button" data-nav-tab="${item.id}" class="flex flex-col items-center gap-1 px-2 py-1.5 rounded-xl text-[10px] font-bold transition-colors ${
+          <button type="button" data-nav-tab="${item.id}" class="flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
             active ? 'text-[#FF6A00]' : 'text-[#52525B]'
           }">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -422,27 +1156,249 @@
       }).join('');
 
       document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           state.activeTab = btn.dataset.navTab;
-          if (state.activeTab === 'admin') {
-            await loadAdminBusinesses();
-          }
           renderApp();
         });
       });
     }
-<!-- ... existing code ... -->
+
+    /* =========================================================
+       VISTAS INTERNAS (1 A 9)
+       ========================================================= */
+    function renderDashboard() {
+      const todayISO = isoDateOffset(0);
+      const monthPrefix = todayISO.slice(0, 7);
+
+      const vendasHoje = state.vendas.filter((v) => toLocalISODate(v.criado_em) === todayISO);
+      const totalVendasHoje = vendasHoje.reduce((acc, v) => acc + (Number(v.valor) || 0), 0);
+      const clientesHoje = vendasHoje.length;
+
+      const despesasHoje = state.despesas.filter((d) => toLocalISODate(d.criado_em) === todayISO);
+      const despesaNegocioHoje = despesasHoje.filter((d) => !d.levantamento_dono).reduce((a, d) => a + (Number(d.valor) || 0), 0);
+      const levantamentoHoje = despesasHoje.filter((d) => d.levantamento_dono).reduce((a, d) => a + (Number(d.valor) || 0), 0);
+
+      const vendasMes = state.vendas.filter((v) => toLocalISODate(v.criado_em).startsWith(monthPrefix)).reduce((a, v) => a + (Number(v.valor) || 0), 0);
+      const despesasNegocioMes = state.despesas.filter((d) => !d.levantamento_dono && toLocalISODate(d.criado_em).startsWith(monthPrefix)).reduce((a, d) => a + (Number(d.valor) || 0), 0);
+      const lucroMes = vendasMes - despesasNegocioMes;
+
+      const diasLabels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const series = Array.from({ length: 7 }, (_, i) => {
+        const offset = 6 - i;
+        const iso = isoDateOffset(offset);
+        const total = state.vendas.filter((v) => toLocalISODate(v.criado_em) === iso).reduce((a, v) => a + (Number(v.valor) || 0), 0);
+        const dt = new Date();
+        dt.setDate(dt.getDate() - offset);
+        const label = diasLabels[(dt.getDay() + 6) % 7];
+        return { label, date: formatDateMZ(dt), total, isToday: offset === 0 };
+      });
+      const maxBar = Math.max(...series.map((s) => s.total), 1000);
+
+      const dividasAbertas = state.dividas.filter((d) => !d.paga);
+
+      return `
+        <div class="animate-fade-up space-y-5">
+          ${renderHelpHeader('dashboard', 'Resumo do negócio', 'Visão rápida de vendas, despesas e lucro do mês')}
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-5 shadow-card">
+              <p class="text-xs font-bold text-[#52525B]">Vendas de hoje</p>
+              <p class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">${formatMT(totalVendasHoje)}</p>
+              <p class="mt-1.5 text-xs font-semibold text-[#52525B]">${clientesHoje} registos hoje</p>
+            </div>
+
+            <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-5 shadow-card">
+              <p class="text-xs font-bold text-[#52525B]">Nº de clientes atendidos hoje</p>
+              <p class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">${clientesHoje}</p>
+              <p class="mt-1.5 text-xs font-semibold text-[#52525B]">Atendimento registado</p>
+            </div>
+
+            <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-5 shadow-card">
+              <p class="text-xs font-bold text-[#52525B]">Despesas de hoje</p>
+              <p class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">${formatMT(despesaNegocioHoje)}</p>
+              <p class="mt-1.5 text-xs font-semibold text-[#FF6A00]">Levantamento do dono: ${formatMT(levantamentoHoje)}</p>
+            </div>
+
+            <div class="bg-white border border-[#FF6A00]/45 rounded-[20px] p-5 shadow-card">
+              <p class="text-xs font-bold text-[#52525B]">Lucro do mês</p>
+              <p class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#FF6A00] tracking-tight">${formatMT(lucroMes)}</p>
+              <p class="mt-1.5 text-xs font-semibold text-[#52525B]">Exclui levantamento pessoal</p>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-extrabold text-[#111111]">Vendas dos últimos 7 dias</h2>
+                  <p class="text-xs font-medium text-[#52525B]">Toca ou passa o rato numa barra para ver o total do dia</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-[#FAFAFA] border border-[#E5E5E5] text-[#52525B]">MT</span>
+              </div>
+
+              <div class="mt-6 h-52 grid grid-cols-7 gap-2.5 sm:gap-4 items-end pt-6">
+                ${series.map((s) => {
+                  const pct = Math.max(8, Math.round((s.total / maxBar) * 100));
+                  return `
+                    <div class="group relative h-full flex flex-col items-center justify-end gap-2">
+                      <div class="opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity absolute -top-2 bg-[#111111] text-white text-[10px] font-bold px-2 py-1 rounded-lg whitespace-nowrap z-10">
+                        ${formatMT(s.total)}
+                      </div>
+                      <button type="button" aria-label="${s.date}: ${formatMT(s.total)}" class="w-full rounded-t-xl rounded-b-md transition-all ${
+                        s.isToday ? 'bg-[#FF6A00]' : 'bg-[#E5E5E5] group-hover:bg-[#111111]'
+                      }" style="height:${pct}%"></button>
+                      <span class="text-[11px] font-bold ${s.isToday ? 'text-[#FF6A00]' : 'text-[#52525B]'}">${s.label}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-extrabold text-[#111111]">Clientes com dívida</h2>
+                <button type="button" data-go-tab="dividas" class="text-xs font-bold text-[#FF6A00] hover:underline">Ver todas</button>
+              </div>
+
+              <div class="mt-4 space-y-3 flex-1">
+                ${dividasAbertas.length === 0
+                  ? `<p class="text-sm text-[#52525B] py-8 text-center">Excelente! Não há dívidas em aberto.</p>`
+                  : dividasAbertas.slice(0, 4).map((d) => {
+                    const cli = getClienteById(d.cliente_id);
+                    const nome = cli ? cli.nome : 'Cliente';
+                    const tel = ((cli && cli.telefone) || '').replace(/\D/g, '');
+                    return `
+                      <div class="rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <div>
+                            <p class="text-sm font-extrabold text-[#111111]">${escapeHtml(nome)}</p>
+                            <p class="text-[11px] font-semibold text-[#52525B]">${calcDaysOverdue(d.vencimento)} dias em atraso</p>
+                          </div>
+                          <span class="text-sm font-extrabold text-[#111111]">${formatMT(d.valor)}</span>
+                        </div>
+                        <div class="mt-3 flex items-center gap-2">
+                          <a href="${buildWhatsAppDebtUrl(d)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1 bg-[#FF6A00] hover:bg-[#E55E00] text-white text-xs font-bold py-2 px-3 rounded-xl transition-colors">
+                            Cobrar por WhatsApp ↗
+                          </a>
+                          <a href="tel:+${tel || '258840000000'}" class="px-3 py-2 rounded-xl border border-[#E5E5E5] bg-white text-xs font-bold text-[#111111]">
+                            Ligar
+                          </a>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderVendas() {
+      const todayISO = isoDateOffset(0);
+      const weekAgoISO = isoDateOffset(6);
+      const monthPrefix = todayISO.slice(0, 7);
+
+      const filtered = state.vendas.filter((v) => {
+        const day = toLocalISODate(v.criado_em);
+        if (state.salesFilter === 'dia') return day === todayISO;
+        if (state.salesFilter === 'semana') return day >= weekAgoISO;
+        return day.startsWith(monthPrefix);
+      });
+      const total = filtered.reduce((a, v) => a + (Number(v.valor) || 0), 0);
+
+      return `
+        <section class="bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card animate-fade-up space-y-4">
+          ${renderHelpHeader('vendas', 'Histórico de vendas', `Total no período: <span class="text-[#111111] font-extrabold">${formatMT(total)}</span>`)}
+
+          <div class="inline-flex p-1 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5]">
+            ${['dia', 'semana', 'mes'].map((f) => {
+              const label = f === 'dia' ? 'Dia' : f === 'semana' ? 'Semana' : 'Mês';
+              const active = state.salesFilter === f;
+              return `<button type="button" data-sales-filter="${f}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${active ? 'bg-[#111111] text-white' : 'text-[#52525B]'}">${label}</button>`;
+            }).join('')}
+          </div>
+
+          <div class="divide-y divide-[#E5E5E5]">
+            ${filtered.length === 0
+              ? `<p class="text-sm text-[#52525B] py-8 text-center">Sem vendas registadas neste período.</p>`
+              : filtered.map((v) => {
+                const prod = getProdutoById(v.produto_id);
+                const cli = getClienteById(v.cliente_id);
+                return `
+                  <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-sm font-extrabold text-[#111111] truncate">${escapeHtml(prod ? prod.nome : 'Venda rápida')}</p>
+                      <p class="text-xs font-medium text-[#52525B]">${escapeHtml(cli ? cli.nome : 'Balcão')} · ${formatDateMZ(v.criado_em)}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <p class="text-sm font-extrabold text-[#111111]">${formatMT(v.valor)}</p>
+                      <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-lg ${v.estado === 'divida' ? 'bg-[#FF6A00]/10 text-[#FF6A00]' : 'bg-[#FAFAFA] border border-[#E5E5E5] text-[#52525B]'}">
+                        ${v.estado === 'divida' ? 'A dever' : 'Pago'}
+                      </span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDividas() {
+      const abertas = state.dividas.filter((d) => !d.paga);
+      const total = abertas.reduce((a, d) => a + (Number(d.valor) || 0), 0);
+
+      return `
+        <section class="bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card animate-fade-up space-y-5">
+          ${renderHelpHeader('dividas', 'Dívidas de clientes', `Total por receber: <span class="text-[#FF6A00] font-extrabold">${formatMT(total)}</span>`)}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${abertas.length === 0
+              ? `<p class="text-sm text-[#52525B] py-8">Todas as dívidas foram liquidadas.</p>`
+              : abertas.map((d) => {
+                const cli = getClienteById(d.cliente_id);
+                const nome = cli ? cli.nome : 'Cliente';
+                const tel = ((cli && cli.telefone) || '').replace(/\D/g, '');
+                return `
+                  <div class="rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-4 flex flex-col justify-between gap-4">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 class="text-base font-extrabold text-[#111111]">${escapeHtml(nome)}</h3>
+                        <p class="text-xs font-semibold text-[#52525B] mt-0.5">${calcDaysOverdue(d.vencimento)} dias em atraso · venc. ${formatDateMZ(d.vencimento)}</p>
+                      </div>
+                      <span class="text-lg font-extrabold text-[#111111]">${formatMT(d.valor)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <a href="${buildWhatsAppDebtUrl(d)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1 bg-[#FF6A00] hover:bg-[#E55E00] text-white text-xs font-bold py-2.5 px-3 rounded-xl">
+                        Cobrar por WhatsApp ↗
+                      </a>
+                      <a href="tel:+${tel || '258840000000'}" class="px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-white text-xs font-bold text-[#111111]">
+                        Ligar
+                      </a>
+                      <button type="button" data-settle-debt="${d.id}" class="px-3 py-2.5 rounded-xl border border-[#E5E5E5] bg-white text-xs font-bold text-[#52525B] hover:text-[#111111]">
+                        Marcar como paga
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
     function renderDespesas() {
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-up">
           <form id="expense-form" class="lg:col-span-5 bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card space-y-3.5 h-fit">
-            <h2 class="text-base font-extrabold text-[#111111]">Registar despesa ou levantamento</h2>
+            ${renderHelpHeader('despesas', 'Registar despesa ou levantamento')}
             <div>
-              <label for="expense-category" class="block text-xs font-bold text-[#111111] mb-1">Categoria / Descrição</label>
+              <label class="block text-xs font-bold text-[#111111] mb-1">Categoria / Descrição</label>
               <input type="text" id="expense-category" required placeholder="Ex: Energia Credelec, Fornecedor" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
             </div>
             <div>
-              <label for="expense-amount" class="block text-xs font-bold text-[#111111] mb-1">Valor (MT)</label>
+              <label class="block text-xs font-bold text-[#111111] mb-1">Valor (MT)</label>
               <input type="number" id="expense-amount" required min="1" placeholder="Ex: 850" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm font-extrabold focus:outline-none focus:border-[#FF6A00]" />
             </div>
             <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] cursor-pointer">
@@ -479,11 +1435,10 @@
     }
 
     function renderStock() {
-      const hasPreview = !!state.pendingProductPhoto;
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-up">
-          <form id="product-form" class="lg:col-span-4 bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card space-y-3.5 h-fit">
-            <h2 class="text-base font-extrabold text-[#111111]">Adicionar produto</h2>
+          <form id="product-form" class="lg:col-span-4 bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card space-y-3 h-fit">
+            ${renderHelpHeader('stock', 'Adicionar produto')}
             <div>
               <label for="prod-name" class="block text-xs font-bold text-[#111111] mb-1">Nome do produto</label>
               <input type="text" id="prod-name" required placeholder="Ex: Arroz 5kg" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
@@ -494,7 +1449,7 @@
                 <input type="number" id="prod-qty" required min="0" placeholder="Ex: 20" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
               </div>
               <div>
-                <label for="prod-min" class="block text-xs font-bold text-[#111111] mb-1">Stock mínimo (alerta)</label>
+                <label for="prod-min" class="block text-xs font-bold text-[#111111] mb-1">Stock mínimo</label>
                 <input type="number" id="prod-min" required min="0" value="5" placeholder="Ex: 5" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
               </div>
             </div>
@@ -511,9 +1466,9 @@
             <div>
               <label for="prod-photo" class="block text-xs font-bold text-[#111111] mb-1">Foto do produto (opcional)</label>
               <input type="file" id="prod-photo" accept="image/*" class="w-full text-xs text-[#52525B] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-[#E5E5E5] file:bg-[#FAFAFA] file:text-xs file:font-bold file:text-[#111111] hover:file:border-[#FF6A00]" />
-              <div id="prod-photo-preview-wrap" class="${hasPreview ? '' : 'hidden'} mt-2.5 flex items-center gap-3 p-2.5 rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5]">
-                <img id="prod-photo-preview" src="${escapeHtml(state.pendingProductPhoto)}" alt="Pré-visualização" class="w-12 h-12 rounded-xl object-cover border border-[#E5E5E5] shrink-0" />
-                <button type="button" id="remove-prod-photo" class="text-xs font-bold text-[#FF6A00] hover:underline">Remover foto</button>
+              <div id="prod-photo-preview-wrap" class="${state.pendingProductPhoto ? '' : 'hidden'} mt-2.5 flex items-center gap-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-2">
+                <img id="prod-photo-preview" src="${escapeHtml(state.pendingProductPhoto)}" alt="Pré-visualização" class="w-12 h-12 rounded-xl object-cover border border-[#E5E5E5]" />
+                <button type="button" id="clear-prod-photo" class="text-xs font-bold text-[#FF6A00] hover:underline">Remover foto</button>
               </div>
             </div>
             <button type="submit" class="w-full bg-[#FF6A00] hover:bg-[#E55E00] text-white text-xs font-bold py-3 rounded-2xl shadow-orange">Guardar produto ↗</button>
@@ -528,7 +1483,7 @@
                   const baixo = Number(p.quantidade) <= Number(p.stock_minimo);
                   const thumb = p.foto_url
                     ? `<img src="${escapeHtml(p.foto_url)}" alt="${escapeHtml(p.nome)}" class="w-12 h-12 rounded-xl object-cover border border-[#E5E5E5] shrink-0" />`
-                    : `<span class="w-12 h-12 rounded-xl bg-white border border-[#E5E5E5] text-[#52525B] text-xs font-extrabold inline-flex items-center justify-center shrink-0">${escapeHtml((p.nome || 'P').slice(0, 2).toUpperCase())}</span>`;
+                    : `<div class="w-12 h-12 rounded-xl bg-white border border-[#E5E5E5] flex items-center justify-center text-xs font-extrabold text-[#52525B] shrink-0">${escapeHtml((p.nome || '?').slice(0, 2).toUpperCase())}</div>`;
                   return `
                     <div class="rounded-2xl border ${baixo ? 'border-[#FF6A00]' : 'border-[#E5E5E5]'} bg-[#FAFAFA] p-4 flex items-center justify-between gap-3">
                       <div class="flex items-center gap-3 min-w-0">
@@ -555,26 +1510,145 @@
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-up">
           <form id="agenda-form" class="lg:col-span-4 bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card space-y-3 h-fit">
-            <h2 class="text-base font-extrabold text-[#111111]">Novo agendamento</h2>
+            ${renderHelpHeader('agendamentos', 'Novo agendamento')}
             <div>
               <label for="ag-client" class="block text-xs font-bold text-[#111111] mb-1">Nome do cliente</label>
-              <input type="text" id="ag-client" required placeholder="Ex: Amina Bila" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+              <input type="text" id="ag-client" required placeholder="Ex: Amina Bila" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm" />
             </div>
             <div>
-              <label for="ag-phone" class="block text-xs font-bold text-[#111111] mb-1">Telefone do cliente</label>
-              <input type="tel" id="ag-phone" placeholder="Ex: 258847993210" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+              <label for="ag-phone" class="block text-xs font-bold text-[#111111] mb-1">Telefone</label>
+              <input type="tel" id="ag-phone" placeholder="Ex: 258847993210" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm" />
             </div>
             <div>
               <label for="ag-service" class="block text-xs font-bold text-[#111111] mb-1">Serviço ou encomenda</label>
-              <input type="text" id="ag-service" required placeholder="Ex: Entrega de 2 sacos de arroz" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+              <input type="text" id="ag-service" required placeholder="Ex: Entrega de 2 sacos de arroz" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm" />
             </div>
             <div>
               <label for="ag-datetime" class="block text-xs font-bold text-[#111111] mb-1">Data e hora</label>
-              <input type="datetime-local" id="ag-datetime" required class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+              <input type="datetime-local" id="ag-datetime" required class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm" />
             </div>
             <button type="submit" class="w-full bg-[#FF6A00] hover:bg-[#E55E00] text-white text-xs font-bold py-3 rounded-2xl shadow-orange">Agendar ↗</button>
           </form>
-<!-- ... existing code ... -->
+
+          <section class="lg:col-span-8 bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card">
+            <h2 class="text-base font-extrabold text-[#111111]">Próximos agendamentos</h2>
+            <div class="mt-4 space-y-3">
+              ${state.agendamentos.length === 0
+                ? `<p class="text-sm text-[#52525B] py-6">Sem agendamentos marcados.</p>`
+                : state.agendamentos.map((a) => {
+                  const cli = getClienteById(a.cliente_id);
+                  const nome = cli ? cli.nome : 'Cliente';
+                  const tel = ((cli && cli.telefone) || '258840000000').replace(/\D/g, '');
+                  const dt = new Date(a.data_hora);
+                  const hora = Number.isNaN(dt.getTime()) ? '' : `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+                  return `
+                    <div class="rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <p class="text-sm font-extrabold text-[#111111]">${escapeHtml(nome)} — ${escapeHtml(a.servico)}</p>
+                        <p class="text-xs font-semibold text-[#52525B] mt-0.5">${formatDateMZ(a.data_hora)} ${hora ? `às ${hora}` : ''} · ${a.confirmado ? 'Confirmado' : 'Pendente'}</p>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <a target="_blank" rel="noopener noreferrer" href="https://wa.me/${tel}?text=${encodeURIComponent(`Olá ${nome}, confirmamos o seu agendamento (${a.servico}) para ${formatDateMZ(a.data_hora)} ${hora ? `às ${hora}` : ''}.`)}" class="bg-[#FF6A00] text-white text-xs font-bold px-3 py-2 rounded-xl">
+                          Confirmar por WhatsApp ↗
+                        </a>
+                        ${!a.confirmado ? `<button type="button" data-confirm-agenda="${a.id}" class="px-3 py-2 rounded-xl border border-[#E5E5E5] bg-white text-xs font-bold text-[#111111]">Confirmar</button>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderRelatorios() {
+      const monthPrefix = isoDateOffset(0).slice(0, 7);
+      const vendasMesList = state.vendas.filter((v) => toLocalISODate(v.criado_em).startsWith(monthPrefix));
+      const vendasMes = vendasMesList.reduce((a, v) => a + (Number(v.valor) || 0), 0);
+      const despesasMes = state.despesas.filter((d) => !d.levantamento_dono && toLocalISODate(d.criado_em).startsWith(monthPrefix)).reduce((a, d) => a + (Number(d.valor) || 0), 0);
+
+      const byDay = {};
+      vendasMesList.forEach((v) => {
+        const d = formatDateMZ(v.criado_em);
+        byDay[d] = (byDay[d] || 0) + (Number(v.valor) || 0);
+      });
+
+      const byProduct = {};
+      vendasMesList.forEach((v) => {
+        const prod = getProdutoById(v.produto_id);
+        const name = prod ? prod.nome : 'Venda livre';
+        byProduct[name] = (byProduct[name] || 0) + (Number(v.valor) || 0);
+      });
+      const topProducts = Object.entries(byProduct).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      return `
+        <section class="bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card space-y-6 animate-fade-up">
+          ${renderHelpHeader('relatorios', 'Relatório mensal', 'Lucro, vendas por dia e produtos mais vendidos')}
+
+          <div>
+            <button type="button" onclick="window.print()" class="no-print bg-[#111111] text-white text-xs font-bold px-4 py-2.5 rounded-2xl">Exportar PDF</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] p-4">
+              <p class="text-xs font-bold text-[#52525B]">Faturação do mês</p>
+              <p class="text-xl font-extrabold text-[#111111] mt-1">${formatMT(vendasMes)}</p>
+            </div>
+            <div class="rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] p-4">
+              <p class="text-xs font-bold text-[#52525B]">Despesas do negócio</p>
+              <p class="text-xl font-extrabold text-[#111111] mt-1">${formatMT(despesasMes)}</p>
+            </div>
+            <div class="rounded-2xl bg-[#FAFAFA] border border-[#FF6A00]/40 p-4">
+              <p class="text-xs font-bold text-[#52525B]">Lucro líquido</p>
+              <p class="text-xl font-extrabold text-[#FF6A00] mt-1">${formatMT(vendasMes - despesasMes)}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#111111] mb-2">Vendas por dia</h3>
+              <div class="divide-y divide-[#E5E5E5] text-xs">
+                ${Object.entries(byDay).map(([d, val]) => `<div class="py-2 flex justify-between"><span>${d}</span><strong>${formatMT(val)}</strong></div>`).join('') || '<p class="text-[#52525B] py-2">Sem registos.</p>'}
+              </div>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-[#111111] mb-2">Produtos mais vendidos</h3>
+              <div class="divide-y divide-[#E5E5E5] text-xs">
+                ${topProducts.map(([name, val]) => `<div class="py-2 flex justify-between"><span>${escapeHtml(name)}</span><strong>${formatMT(val)}</strong></div>`).join('') || '<p class="text-[#52525B] py-2">Sem registos.</p>'}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDefinicoes() {
+      const biz = state.negocio || { nome: '', whatsapp: '', plano: 'mensal' };
+      return `
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-fade-up">
+          <form id="settings-form" class="bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card space-y-4">
+            ${renderHelpHeader('definicoes', 'Dados do negócio')}
+            <div>
+              <label class="block text-xs font-bold text-[#111111] mb-1.5">Nome do negócio</label>
+              <input type="text" id="settings-biz-name" required value="${escapeHtml(biz.nome || '')}" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm font-bold focus:outline-none focus:border-[#FF6A00]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#111111] mb-1.5">WhatsApp do negócio</label>
+              <input type="tel" id="settings-biz-whatsapp" value="${escapeHtml(biz.whatsapp || '')}" placeholder="Ex: 258843210987" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm font-bold focus:outline-none focus:border-[#FF6A00]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#111111] mb-1.5">Plano</label>
+              <select id="settings-biz-plan" class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm font-bold">
+                <option value="mensal" ${biz.plano !== 'trimestral' ? 'selected' : ''}>Mensal — 297 MT/mês</option>
+                <option value="trimestral" ${biz.plano === 'trimestral' ? 'selected' : ''}>Trimestral — 750 MT/trimestre</option>
+              </select>
+            </div>
+            <button type="submit" class="bg-[#FF6A00] hover:bg-[#E55E00] text-white text-xs font-bold px-5 py-3 rounded-2xl shadow-orange">
+              Guardar alterações ↗
+            </button>
+          </form>
+
           <div class="bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card space-y-3">
             <h2 class="text-lg font-extrabold text-[#111111]">Pagamento manual — M-Pesa / e-Mola</h2>
             <p class="text-xs font-medium text-[#52525B] leading-relaxed">
@@ -592,88 +1666,57 @@
 
     function renderAdmin() {
       if (!isAdminUser()) {
-        return `<div class="bg-white border border-[#E5E5E5] rounded-[22px] p-6 text-sm text-[#52525B]">Área reservada ao administrador.</div>`;
+        return `<section class="bg-white border border-[#E5E5E5] rounded-[22px] p-6 text-sm text-[#52525B]">Acesso reservado ao administrador.</section>`;
       }
-
-      const list = state.adminBusinesses.length > 0
-        ? state.adminBusinesses
-        : (state.negocio ? [state.negocio] : []);
-
-      const totalNegocios = list.length;
-      const ativos = list.filter((b) => (b.estado_subscricao || 'ativo') === 'ativo');
-      const pendentes = list.filter((b) => (b.estado_subscricao || '') === 'pendente');
-      const receitaMensal = ativos.reduce((acc, b) => acc + (b.plano === 'trimestral' ? 250 : 297), 0);
-
-      const q = state.adminSearch.trim().toLowerCase();
-      const filtered = list.filter((b) => {
+      const q = (state.adminSearch || '').toLowerCase().trim();
+      const list = state.adminBusinesses.filter((b) => {
         if (!q) return true;
-        return String(b.nome || '').toLowerCase().includes(q) || String(b.email || '').toLowerCase().includes(q);
+        return (b.nome || '').toLowerCase().includes(q) || (b.email || '').toLowerCase().includes(q);
       });
+      const ativos = state.adminBusinesses.filter((b) => (b.estado_subscricao || 'ativo') === 'ativo').length;
+      const pendentes = state.adminBusinesses.filter((b) => b.estado_subscricao === 'pendente').length;
 
       return `
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 animate-fade-up">
-          <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-5 shadow-card">
-            <p class="text-xs font-bold text-[#52525B]">Total de negócios</p>
-            <p class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#111111]">${totalNegocios}</p>
-          </div>
-          <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-5 shadow-card">
-            <p class="text-xs font-bold text-[#52525B]">Negócios ativos</p>
-            <p class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#111111]">${ativos.length}</p>
-          </div>
-          <div class="bg-white border border-[#E5E5E5] rounded-[20px] p-5 shadow-card">
-            <p class="text-xs font-bold text-[#52525B]">Subscrições por confirmar</p>
-            <p class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#FF6A00]">${pendentes.length}</p>
-          </div>
-          <div class="bg-white border border-[#FF6A00]/45 rounded-[20px] p-5 shadow-card">
-            <p class="text-xs font-bold text-[#52525B]">Receita mensal estimada</p>
-            <p class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#FF6A00]">${formatMT(receitaMensal)}</p>
-          </div>
-        </section>
+        <section class="bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card space-y-5 animate-fade-up">
+          ${renderHelpHeader('admin', 'Painel de Administrador', 'Gestão de negócios e subscrições MEB')}
 
-        <section class="bg-white border border-[#E5E5E5] rounded-[22px] p-5 sm:p-6 shadow-card space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-extrabold text-[#111111]">Painel de Administrador</h2>
-              <p class="text-xs font-medium text-[#52525B]">Gestão manual de subscrições M-Pesa e e-Mola</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] p-4">
+              <p class="text-xs font-bold text-[#52525B]">Negócios registados</p>
+              <p class="text-2xl font-extrabold text-[#111111] mt-1">${state.adminBusinesses.length}</p>
             </div>
-            <div class="w-full sm:w-72">
-              <label for="admin-search-input" class="block text-xs font-bold text-[#111111] mb-1">Pesquisar negócio ou email</label>
-              <input type="search" id="admin-search-input" value="${escapeHtml(state.adminSearch)}" placeholder="Ex: Polana ou email..." class="w-full px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
+            <div class="rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] p-4">
+              <p class="text-xs font-bold text-[#52525B]">Subscrições ativas</p>
+              <p class="text-2xl font-extrabold text-[#FF6A00] mt-1">${ativos}</p>
             </div>
+            <div class="rounded-2xl bg-[#FAFAFA] border border-[#E5E5E5] p-4">
+              <p class="text-xs font-bold text-[#52525B]">Pendentes de confirmação</p>
+              <p class="text-2xl font-extrabold text-[#111111] mt-1">${pendentes}</p>
+            </div>
+          </div>
+
+          <div>
+            <label for="admin-search-input" class="block text-xs font-bold text-[#111111] mb-1.5">Pesquisar negócio ou email</label>
+            <input type="search" id="admin-search-input" value="${escapeHtml(state.adminSearch)}" placeholder="Ex: Mercearia ou email@cliente.co.mz" class="w-full sm:max-w-md px-3.5 py-2.5 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] text-sm focus:outline-none focus:border-[#FF6A00]" />
           </div>
 
           <div class="divide-y divide-[#E5E5E5]">
-            ${filtered.length === 0
-              ? `<p class="text-sm text-[#52525B] py-6 text-center">Nenhum negócio encontrado.</p>`
-              : filtered.map((b) => {
+            ${list.length === 0
+              ? `<p class="text-sm text-[#52525B] py-6">Nenhum negócio encontrado.</p>`
+              : list.map((b) => {
                 const st = b.estado_subscricao || 'ativo';
-                const badgeLabel = st === 'ativo' ? 'Ativo' : st === 'pendente' ? 'Pendente' : 'Suspenso';
-                const badgeClass = st === 'ativo'
-                  ? 'bg-[#111111] text-white'
-                  : st === 'pendente'
-                    ? 'bg-[#FF6A00]/12 text-[#FF6A00]'
-                    : 'bg-[#FAFAFA] border border-[#E5E5E5] text-[#52525B]';
                 return `
-                  <div class="py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <p class="text-sm font-extrabold text-[#111111]">${escapeHtml(b.nome || 'Sem nome')}</p>
-                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${badgeClass}">${badgeLabel}</span>
-                      </div>
-                      <p class="text-xs font-medium text-[#52525B] mt-0.5">
-                        ${escapeHtml(b.email || 'Sem email')} · Plano ${b.plano === 'trimestral' ? 'Trimestral (750 MT)' : 'Mensal (297 MT)'}${b.subscricao_ate ? ` · Até ${formatDateMZ(b.subscricao_ate)}` : ''}
-                      </p>
+                      <p class="text-sm font-extrabold text-[#111111] truncate">${escapeHtml(b.nome || 'Sem nome')}</p>
+                      <p class="text-xs text-[#52525B] truncate">${escapeHtml(b.email || '—')} · Plano ${escapeHtml(b.plano || 'mensal')}</p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                      <button type="button" data-admin-action="ativo" data-admin-id="${b.id}" class="bg-[#FF6A00] hover:bg-[#E55E00] text-white text-xs font-bold px-3 py-2 rounded-xl">
-                        Ativar +30 dias
-                      </button>
-                      <button type="button" data-admin-action="pendente" data-admin-id="${b.id}" class="border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#111111] text-[#111111] text-xs font-bold px-3 py-2 rounded-xl">
-                        Marcar pendente
-                      </button>
-                      <button type="button" data-admin-action="suspenso" data-admin-id="${b.id}" class="border border-[#E5E5E5] bg-white text-[#52525B] hover:text-[#111111] text-xs font-bold px-3 py-2 rounded-xl">
-                        Suspender
-                      </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <select data-admin-status="${escapeHtml(b.id)}" class="px-3 py-2 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-xs font-bold text-[#111111]">
+                        <option value="ativo" ${st === 'ativo' ? 'selected' : ''}>ativo</option>
+                        <option value="pendente" ${st === 'pendente' ? 'selected' : ''}>pendente</option>
+                        <option value="suspenso" ${st === 'suspenso' ? 'selected' : ''}>suspenso</option>
+                      </select>
                     </div>
                   </div>
                 `;
@@ -682,20 +1725,32 @@
         </section>
       `;
     }
-<!-- ... existing code ... -->
-    function updateSaleProductPreview() {
-      const sel = document.getElementById('sale-product-select');
-      const wrap = document.getElementById('sale-product-preview');
-      if (!sel || !wrap) return;
-      const prod = getProdutoById(sel.value);
-      if (!prod || !prod.foto_url) {
-        wrap.classList.add('hidden');
-        return;
+
+    async function findOrCreateClient(nome, telefone) {
+      const cleanName = (nome || '').trim();
+      if (!cleanName) return null;
+      const existing = state.clientes.find((c) => c.nome.toLowerCase() === cleanName.toLowerCase());
+      if (existing) return existing;
+
+      if (state.isDemo || !supabaseClient) {
+        const novo = { id: `c-${Date.now()}`, nome: cleanName, telefone: telefone || '' };
+        state.clientes.unshift(novo);
+        return novo;
       }
-      document.getElementById('sale-product-thumb').src = prod.foto_url;
-      document.getElementById('sale-product-preview-name').textContent = prod.nome;
-      document.getElementById('sale-product-preview-meta').textContent = `${prod.quantidade} un. · ${formatMT(prod.preco_venda)}`;
-      wrap.classList.remove('hidden');
+
+      const { data, error } = await supabaseClient
+        .from('clientes')
+        .insert({
+          negocio_id: state.negocio.id,
+          nome: cleanName,
+          telefone: telefone || null,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      state.clientes.unshift(data);
+      return data;
     }
 
     function renderApp() {
@@ -714,48 +1769,114 @@
         definicoes: renderDefinicoes,
         admin: renderAdmin,
       };
-      const content = (views[state.activeTab] || renderDashboard)();
-      main.innerHTML = `${renderHelpBar(state.activeTab)}${content}`;
+      main.innerHTML = (views[state.activeTab] || renderDashboard)();
+
+      const prodSelect = document.getElementById('sale-product-select');
+      prodSelect.innerHTML = `<option value="">Venda livre (sem produto)</option>` +
+        state.produtos.map((p) => `<option value="${p.id}">${escapeHtml(p.nome)} (${p.quantidade} un. · ${formatMT(p.preco_venda)})</option>`).join('');
+
+      document.getElementById('customer-suggestions').innerHTML = state.clientes
+        .map((c) => `<option value="${escapeHtml(c.nome)}"></option>`)
+        .join('');
 
       main.querySelectorAll('[data-toggle-help]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.toggleHelp;
-          state.helpOpen[id] = !state.helpOpen[id];
+          const k = btn.dataset.toggleHelp;
+          state.helpOpen[k] = !state.helpOpen[k];
           renderApp();
         });
       });
 
-      const prodSelect = document.getElementById('sale-product-select');
-      prodSelect.innerHTML = `<option value="">Venda livre (sem produto)</option>` +
-        state.produtos.map((p) => `<option value="${p.id}">${p.foto_url ? '🖼 ' : ''}${escapeHtml(p.nome)} (${p.quantidade} un. · ${formatMT(p.preco_venda)})</option>`).join('');
-      updateSaleProductPreview();
-<!-- ... existing code ... -->
-      const prodPhotoInput = document.getElementById('prod-photo');
-      if (prodPhotoInput) {
-        prodPhotoInput.addEventListener('change', async () => {
-          const file = prodPhotoInput.files && prodPhotoInput.files[0];
+      main.querySelectorAll('[data-go-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.goTab;
+          renderApp();
+        });
+      });
+
+      main.querySelectorAll('[data-sales-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.salesFilter = btn.dataset.salesFilter;
+          renderApp();
+        });
+      });
+
+      main.querySelectorAll('[data-settle-debt]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.settleDebt;
+          const target = state.dividas.find((d) => d.id === id);
+          if (!target) return;
+          if (!state.isDemo && supabaseClient) {
+            const { error } = await supabaseClient
+              .from('dividas')
+              .update({ paga: true })
+              .eq('id', id)
+              .eq('negocio_id', state.negocio.id);
+            if (error) {
+              showToast(`Erro ao atualizar dívida: ${error.message}`);
+              return;
+            }
+          }
+          target.paga = true;
+          showToast('Dívida marcada como paga.');
+          renderApp();
+        });
+      });
+
+      const expenseForm = document.getElementById('expense-form');
+      if (expenseForm) {
+        expenseForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const categoria = document.getElementById('expense-category').value.trim();
+          const valor = Number(document.getElementById('expense-amount').value);
+          const levantamento_dono = document.getElementById('expense-owner-draw').checked;
+          if (!categoria || !valor) return;
+
+          if (state.isDemo || !supabaseClient) {
+            state.despesas.unshift({ id: `d-${Date.now()}`, categoria, valor, levantamento_dono, criado_em: new Date().toISOString() });
+          } else {
+            const { data, error } = await supabaseClient
+              .from('despesas')
+              .insert({ negocio_id: state.negocio.id, categoria, valor, levantamento_dono })
+              .select()
+              .single();
+            if (error) {
+              showToast(`Erro ao guardar despesa: ${error.message}`);
+              return;
+            }
+            state.despesas.unshift(data);
+          }
+          showToast('Registo guardado.');
+          renderApp();
+        });
+      }
+
+      const photoInput = document.getElementById('prod-photo');
+      if (photoInput) {
+        photoInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
           if (!file) return;
           try {
-            state.pendingProductPhoto = await compressImageFile(file, 480, 0.72);
-            const previewImg = document.getElementById('prod-photo-preview');
-            const previewWrap = document.getElementById('prod-photo-preview-wrap');
-            if (previewImg && previewWrap) {
-              previewImg.src = state.pendingProductPhoto;
-              previewWrap.classList.remove('hidden');
-            }
+            const dataUrl = await compressImageFile(file);
+            state.pendingProductPhoto = dataUrl;
+            const wrap = document.getElementById('prod-photo-preview-wrap');
+            const img = document.getElementById('prod-photo-preview');
+            if (img) img.src = dataUrl;
+            if (wrap) wrap.classList.remove('hidden');
           } catch (err) {
-            showToast(err.message || 'Erro ao processar a foto.');
+            showToast(err.message);
           }
         });
       }
 
-      const removePhotoBtn = document.getElementById('remove-prod-photo');
-      if (removePhotoBtn) {
-        removePhotoBtn.addEventListener('click', () => {
+      const clearPhotoBtn = document.getElementById('clear-prod-photo');
+      if (clearPhotoBtn) {
+        clearPhotoBtn.addEventListener('click', () => {
           state.pendingProductPhoto = '';
-          if (prodPhotoInput) prodPhotoInput.value = '';
-          const previewWrap = document.getElementById('prod-photo-preview-wrap');
-          if (previewWrap) previewWrap.classList.add('hidden');
+          const input = document.getElementById('prod-photo');
+          if (input) input.value = '';
+          const wrap = document.getElementById('prod-photo-preview-wrap');
+          if (wrap) wrap.classList.add('hidden');
         });
       }
 
@@ -773,45 +1894,85 @@
           const fotoUrl = state.pendingProductPhoto || '';
           if (state.isDemo || !supabaseClient) {
             state.produtos.unshift({ id: `p-${Date.now()}`, ...basePayload, foto_url: fotoUrl });
-            state.pendingProductPhoto = '';
-            showToast('Produto adicionado ao stock.');
           } else {
-            const insertData = fotoUrl
-              ? { negocio_id: state.negocio.id, ...basePayload, foto_url: fotoUrl }
-              : { negocio_id: state.negocio.id, ...basePayload };
-            const { data, error } = await supabaseClient
+            let insertRes = await supabaseClient
               .from('produtos')
-              .insert(insertData)
+              .insert({ negocio_id: state.negocio.id, ...basePayload, foto_url: fotoUrl || null })
               .select()
               .single();
-            if (error) {
-              if (fotoUrl && String(error.message || '').toLowerCase().includes('foto_url')) {
-                const fallbackRes = await supabaseClient
-                  .from('produtos')
-                  .insert({ negocio_id: state.negocio.id, ...basePayload })
-                  .select()
-                  .single();
-                if (fallbackRes.error) {
-                  showToast(`Erro ao guardar produto: ${fallbackRes.error.message}`);
-                  return;
-                }
-                state.produtos.unshift(fallbackRes.data);
-                state.pendingProductPhoto = '';
-                showToast('Produto guardado sem foto. Adiciona a coluna foto_url no SQL Editor do Supabase.');
-              } else {
-                showToast(`Erro ao guardar produto: ${error.message}`);
-                return;
-              }
-            } else {
-              state.produtos.unshift(data);
-              state.pendingProductPhoto = '';
-              showToast('Produto adicionado ao stock.');
+            if (insertRes.error && /foto_url/i.test(insertRes.error.message || '')) {
+              insertRes = await supabaseClient
+                .from('produtos')
+                .insert({ negocio_id: state.negocio.id, ...basePayload })
+                .select()
+                .single();
             }
+            if (insertRes.error) {
+              showToast(`Erro ao guardar produto: ${insertRes.error.message}`);
+              return;
+            }
+            state.produtos.unshift({ ...insertRes.data, foto_url: insertRes.data.foto_url || fotoUrl });
           }
+          state.pendingProductPhoto = '';
+          showToast('Produto adicionado ao stock.');
           renderApp();
         });
       }
-<!-- ... existing code ... -->
+
+      const agendaForm = document.getElementById('agenda-form');
+      if (agendaForm) {
+        agendaForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            const cli = await findOrCreateClient(
+              document.getElementById('ag-client').value,
+              document.getElementById('ag-phone').value
+            );
+            const servico = document.getElementById('ag-service').value.trim();
+            const dtVal = document.getElementById('ag-datetime').value;
+            const data_hora = new Date(dtVal).toISOString();
+
+            if (state.isDemo || !supabaseClient) {
+              state.agendamentos.push({ id: `a-${Date.now()}`, cliente_id: cli ? cli.id : null, servico, data_hora, confirmado: false });
+            } else {
+              const { data, error } = await supabaseClient
+                .from('agendamentos')
+                .insert({ negocio_id: state.negocio.id, cliente_id: cli ? cli.id : null, servico, data_hora, confirmado: false })
+                .select()
+                .single();
+              if (error) throw error;
+              state.agendamentos.push(data);
+            }
+            showToast('Agendamento criado.');
+            renderApp();
+          } catch (err) {
+            showToast(`Erro ao agendar: ${err.message}`);
+          }
+        });
+      }
+
+      main.querySelectorAll('[data-confirm-agenda]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.confirmAgenda;
+          const ag = state.agendamentos.find((a) => a.id === id);
+          if (!ag) return;
+          if (!state.isDemo && supabaseClient) {
+            const { error } = await supabaseClient
+              .from('agendamentos')
+              .update({ confirmado: true })
+              .eq('id', id)
+              .eq('negocio_id', state.negocio.id);
+            if (error) {
+              showToast(`Erro ao confirmar: ${error.message}`);
+              return;
+            }
+          }
+          ag.confirmado = true;
+          showToast('Agendamento confirmado.');
+          renderApp();
+        });
+      });
+
       const settingsForm = document.getElementById('settings-form');
       if (settingsForm) {
         settingsForm.addEventListener('submit', async (e) => {
@@ -839,151 +2000,347 @@
         });
       }
 
-      const adminSearchInput = document.getElementById('admin-search-input');
-      if (adminSearchInput) {
-        adminSearchInput.addEventListener('input', () => {
-          state.adminSearch = adminSearchInput.value;
-          const pos = adminSearchInput.selectionStart || 0;
+      const adminSearch = document.getElementById('admin-search-input');
+      if (adminSearch) {
+        adminSearch.addEventListener('input', (e) => {
+          state.adminSearch = e.target.value;
           renderApp();
-          const next = document.getElementById('admin-search-input');
-          if (next) {
-            next.focus();
-            next.setSelectionRange(pos, pos);
+          const refreshed = document.getElementById('admin-search-input');
+          if (refreshed) {
+            refreshed.focus();
+            refreshed.setSelectionRange(refreshed.value.length, refreshed.value.length);
           }
         });
       }
 
-      main.querySelectorAll('[data-admin-action]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const bizId = btn.dataset.adminId;
-          const nextStatus = btn.dataset.adminAction;
+      main.querySelectorAll('[data-admin-status]').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const bizId = sel.dataset.adminStatus;
+          const nextStatus = sel.value;
           const target = state.adminBusinesses.find((b) => b.id === bizId);
-          if (!target) return;
-
-          const nextDate = new Date();
-          nextDate.setDate(nextDate.getDate() + 30);
-          const updateFields = nextStatus === 'ativo'
-            ? { estado_subscricao: 'ativo', subscricao_ate: nextDate.toISOString().slice(0, 10) }
-            : { estado_subscricao: nextStatus };
-
           if (!state.isDemo && supabaseClient) {
             const { error } = await supabaseClient
               .from('negocios')
-              .update(updateFields)
+              .update({ estado_subscricao: nextStatus })
               .eq('id', bizId);
             if (error) {
-              showToast(`Não foi possível atualizar no Supabase: ${error.message}`);
+              showToast(`Erro ao atualizar subscrição: ${error.message}`);
               return;
             }
           }
-
-          Object.assign(target, updateFields);
-          showToast(
-            nextStatus === 'ativo'
-              ? `${target.nome} ativado por +30 dias.`
-              : `${target.nome} marcado como ${nextStatus}.`
-          );
+          if (target) target.estado_subscricao = nextStatus;
+          showToast(`Estado atualizado para "${nextStatus}".`);
           renderApp();
         });
       });
     }
-<!-- ... existing code ... -->
+
+    /* =========================================================
+       EVENTOS DA LANDING PAGE, AUTH SUPABASE E VENDA RÁPIDA
+       ========================================================= */
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+    document.querySelectorAll('[data-close-mobile-menu]').forEach((a) => {
+      a.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+    });
+
+    const btnMonthly = document.getElementById('billing-monthly');
+    const btnQuarterly = document.getElementById('billing-quarterly');
+    btnMonthly.addEventListener('click', () => {
+      btnMonthly.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-[#111111] text-white transition-all';
+      btnQuarterly.className = 'px-4 py-2 rounded-xl text-sm font-bold text-[#52525B] hover:text-[#111111] transition-all';
+      document.getElementById('price-amount').textContent = '297 MT';
+      document.getElementById('price-period').textContent = '/mês';
+      document.getElementById('price-note').textContent = 'Ou 750 MT/trimestre (poupando 141 MT). Pagamento por M-Pesa ou e-Mola.';
+    });
+    btnQuarterly.addEventListener('click', () => {
+      btnQuarterly.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-[#111111] text-white transition-all';
+      btnMonthly.className = 'px-4 py-2 rounded-xl text-sm font-bold text-[#52525B] hover:text-[#111111] transition-all';
+      document.getElementById('price-amount').textContent = '750 MT';
+      document.getElementById('price-period').textContent = '/trimestre';
+      document.getElementById('price-note').textContent = 'Poupas 141 MT face ao plano mensal. Pagamento por M-Pesa ou e-Mola.';
+    });
+
+    document.querySelectorAll('.accordion-trigger').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.accordion-item');
+        const open = item.getAttribute('data-open') === 'true';
+        item.setAttribute('data-open', open ? 'false' : 'true');
+      });
+    });
+
+    function showAuthFeedback(text, isError = true) {
+      const msgEl = document.getElementById('auth-message');
+      msgEl.textContent = text;
+      msgEl.className = `text-xs font-bold rounded-xl px-3 py-2.5 border ${
+        isError
+          ? 'text-red-700 bg-red-50 border-red-200'
+          : 'text-[#111111] bg-[#FF6A00]/10 border-[#FF6A00]/40'
+      }`;
+      msgEl.classList.remove('hidden');
+    }
+
     function setAuthMode(mode) {
       state.authMode = mode;
       const isReg = mode === 'register';
+      const isReset = mode === 'reset';
       document.getElementById('auth-form').classList.remove('hidden');
-      document.getElementById('forgot-form').classList.add('hidden');
-      document.getElementById('auth-forgot-trigger-wrap').classList.toggle('hidden', isReg);
+      document.getElementById('new-password-form').classList.add('hidden');
+      document.getElementById('auth-mode-tabs').classList.toggle('hidden', isReset);
       document.getElementById('auth-business-field').classList.toggle('hidden', !isReg);
-      document.getElementById('auth-submit-btn').textContent = isReg ? 'Criar conta ↗' : 'Entrar na conta ↗';
-      document.getElementById('auth-tab-login').className = `py-2 rounded-xl text-xs font-bold ${!isReg ? 'bg-white text-[#111111] shadow-card' : 'text-[#52525B]'}`;
+      document.getElementById('auth-password-field').classList.toggle('hidden', isReset);
+      document.getElementById('auth-password-input').required = !isReset;
+      document.getElementById('auth-reset-info').classList.toggle('hidden', !isReset);
+      document.getElementById('back-to-login-btn').classList.toggle('hidden', !isReset);
+      document.getElementById('auth-submit-btn').textContent = isReset
+        ? 'Enviar link de recuperação ↗'
+        : isReg
+          ? 'Criar conta ↗'
+          : 'Entrar na conta ↗';
+      document.getElementById('auth-tab-login').className = `py-2 rounded-xl text-xs font-bold ${mode === 'login' ? 'bg-white text-[#111111] shadow-card' : 'text-[#52525B]'}`;
       document.getElementById('auth-tab-register').className = `py-2 rounded-xl text-xs font-bold ${isReg ? 'bg-white text-[#111111] shadow-card' : 'text-[#52525B]'}`;
       document.getElementById('auth-message').classList.add('hidden');
     }
 
-    document.getElementById('open-forgot-btn').addEventListener('click', () => {
-      document.getElementById('auth-form').classList.add('hidden');
-      document.getElementById('auth-forgot-trigger-wrap').classList.add('hidden');
-      document.getElementById('forgot-form').classList.remove('hidden');
-      document.getElementById('forgot-message').classList.add('hidden');
-      const currentEmail = document.getElementById('auth-email-input').value.trim();
-      if (currentEmail) {
-        document.getElementById('forgot-email-input').value = currentEmail;
+    document.querySelectorAll('[data-open-auth]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.add('hidden');
+        setAuthMode(btn.dataset.openAuth);
+        document.getElementById('auth-modal').classList.remove('hidden');
+      });
+    });
+    document.getElementById('close-auth-modal').addEventListener('click', () => {
+      document.getElementById('auth-modal').classList.add('hidden');
+    });
+    document.getElementById('auth-tab-login').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('auth-tab-register').addEventListener('click', () => setAuthMode('register'));
+    document.getElementById('forgot-password-btn').addEventListener('click', () => setAuthMode('reset'));
+    document.getElementById('back-to-login-btn').addEventListener('click', () => setAuthMode('login'));
+
+    document.getElementById('hero-demo-btn').addEventListener('click', enterDemoSession);
+    document.getElementById('auth-demo-btn').addEventListener('click', enterDemoSession);
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthFeedback('Não foi possível carregar o Supabase. Verifica a tua ligação à internet.');
+        return;
+      }
+
+      const email = document.getElementById('auth-email-input').value.trim();
+      const password = document.getElementById('auth-password-input').value;
+      const businessName = document.getElementById('auth-business-input').value.trim();
+
+      try {
+        if (state.authMode === 'reset') {
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin,
+          });
+          if (error) throw error;
+          showAuthFeedback(
+            'Enviámos um link de recuperação para o teu email. Abre o link para escolheres uma nova palavra-passe.',
+            false
+          );
+          return;
+        }
+        if (state.authMode === 'register') {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { negocio_nome: businessName || email.split('@')[0] },
+            },
+          });
+          if (error) throw error;
+          if (!data.session) {
+            showAuthFeedback(
+              'Conta criada! Confirma o teu email na caixa de entrada e depois entra aqui para abrir o teu negócio.',
+              false
+            );
+            return;
+          }
+          await enterAuthenticatedSession(data.user, businessName);
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          const metaName = (data.user.user_metadata && data.user.user_metadata.negocio_nome) || '';
+          await enterAuthenticatedSession(data.user, metaName);
+        }
+      } catch (err) {
+        showAuthFeedback(err.message || 'Erro ao autenticar. Confirma os dados e tenta novamente.');
       }
     });
 
-    document.getElementById('back-to-login-btn').addEventListener('click', () => {
+    document.getElementById('new-password-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const p1 = document.getElementById('new-password-input').value;
+      const p2 = document.getElementById('new-password-confirm').value;
+      const msg = document.getElementById('new-password-message');
+      if (p1 !== p2) {
+        msg.textContent = 'As duas palavras-passe não coincidem.';
+        msg.className = 'text-xs font-bold rounded-xl px-3 py-2.5 border text-red-700 bg-red-50 border-red-200';
+        msg.classList.remove('hidden');
+        return;
+      }
+      const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+      if (error) {
+        msg.textContent = error.message || 'Erro ao guardar nova palavra-passe.';
+        msg.className = 'text-xs font-bold rounded-xl px-3 py-2.5 border text-red-700 bg-red-50 border-red-200';
+        msg.classList.remove('hidden');
+        return;
+      }
+      showToast('Palavra-passe atualizada com sucesso!');
+      document.getElementById('auth-modal').classList.add('hidden');
       setAuthMode('login');
     });
 
-    document.getElementById('forgot-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msgEl = document.getElementById('forgot-message');
-      if (!supabaseClient) {
-        msgEl.textContent = 'Não foi possível ligar ao Supabase.';
-        msgEl.className = 'text-xs font-bold rounded-xl px-3 py-2.5 border text-red-700 bg-red-50 border-red-200';
-        msgEl.classList.remove('hidden');
-        return;
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (!state.isDemo && supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (_) {}
       }
-      const email = document.getElementById('forgot-email-input').value.trim();
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname,
-      });
-      if (error) {
-        msgEl.textContent = error.message || 'Erro ao enviar o link de recuperação.';
-        msgEl.className = 'text-xs font-bold rounded-xl px-3 py-2.5 border text-red-700 bg-red-50 border-red-200';
-      } else {
-        msgEl.textContent = 'Link de recuperação enviado! Verifica a tua caixa de entrada (e o spam).';
-        msgEl.className = 'text-xs font-bold rounded-xl px-3 py-2.5 border text-[#111111] bg-[#FF6A00]/10 border-[#FF6A00]/40';
-      }
-      msgEl.classList.remove('hidden');
+      state.user = null;
+      state.negocio = null;
+      state.isDemo = false;
+      state.activeTab = 'dashboard';
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('landing-view').classList.remove('hidden');
     });
 
-    document.getElementById('close-recovery-modal').addEventListener('click', () => {
-      document.getElementById('recovery-modal').classList.add('hidden');
-    });
-
-    document.getElementById('recovery-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msgEl = document.getElementById('recovery-message');
-      const pw = document.getElementById('recovery-password-input').value;
-      const confirmPw = document.getElementById('recovery-password-confirm').value;
-      if (pw !== confirmPw) {
-        msgEl.textContent = 'As duas palavras-passe não coincidem.';
-        msgEl.className = 'text-xs font-bold rounded-xl px-3 py-2.5 border text-red-700 bg-red-50 border-red-200';
-        msgEl.classList.remove('hidden');
-        return;
-      }
-      const { error } = await supabaseClient.auth.updateUser({ password: pw });
-      if (error) {
-        msgEl.textContent = error.message || 'Não foi possível atualizar a palavra-passe.';
-        msgEl.className = 'text-xs font-bold rounded-xl px-3 py-2.5 border text-red-700 bg-red-50 border-red-200';
-        msgEl.classList.remove('hidden');
-        return;
-      }
-      document.getElementById('recovery-modal').classList.add('hidden');
-      e.target.reset();
-      showToast('Palavra-passe atualizada com sucesso.');
-    });
-<!-- ... existing code ... -->
     document.getElementById('quick-sale-open-btn').addEventListener('click', () => {
       document.getElementById('sale-modal').classList.remove('hidden');
-      updateSaleProductPreview();
       setTimeout(() => document.getElementById('sale-amount').focus(), 60);
     });
-    document.getElementById('sale-product-select').addEventListener('change', updateSaleProductPreview);
-<!-- ... existing code ... -->
-    renderBrand();
+    document.getElementById('close-sale-modal').addEventListener('click', () => {
+      document.getElementById('sale-modal').classList.add('hidden');
+    });
+    document.querySelectorAll('[data-quick-amount]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById('sale-amount');
+        input.value = (Number(input.value) || 0) + Number(btn.dataset.quickAmount);
+      });
+    });
 
-    if (window.location.hash && window.location.hash.includes('type=recovery')) {
-      document.getElementById('recovery-modal').classList.remove('hidden');
-    }
+    const btnPaid = document.getElementById('sale-status-paid');
+    const btnDebt = document.getElementById('sale-status-debt');
+    btnPaid.addEventListener('click', () => {
+      state.saleStatus = 'pago';
+      btnPaid.className = 'py-3 rounded-2xl text-xs font-extrabold bg-[#111111] text-white border border-[#111111]';
+      btnDebt.className = 'py-3 rounded-2xl text-xs font-extrabold bg-[#FAFAFA] text-[#52525B] border border-[#E5E5E5]';
+    });
+    btnDebt.addEventListener('click', () => {
+      state.saleStatus = 'divida';
+      btnDebt.className = 'py-3 rounded-2xl text-xs font-extrabold bg-[#FF6A00] text-white border border-[#FF6A00]';
+      btnPaid.className = 'py-3 rounded-2xl text-xs font-extrabold bg-[#FAFAFA] text-[#52525B] border border-[#E5E5E5]';
+    });
+
+    document.getElementById('quick-sale-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const valor = Number(document.getElementById('sale-amount').value);
+      if (!valor || valor <= 0) return;
+
+      const produtoId = document.getElementById('sale-product-select').value || null;
+      const customerName = document.getElementById('sale-customer-name').value.trim();
+      const customerPhone = document.getElementById('sale-customer-phone').value.trim();
+
+      try {
+        let cliente = null;
+        if (customerName || state.saleStatus === 'divida') {
+          cliente = await findOrCreateClient(customerName || 'Cliente fiado', customerPhone);
+        }
+
+        let createdSale = null;
+        if (state.isDemo || !supabaseClient) {
+          createdSale = {
+            id: `v-${Date.now()}`,
+            cliente_id: cliente ? cliente.id : null,
+            produto_id: produtoId,
+            valor,
+            estado: state.saleStatus,
+            criado_em: new Date().toISOString(),
+          };
+          state.vendas.unshift(createdSale);
+        } else {
+          const { data, error } = await supabaseClient
+            .from('vendas')
+            .insert({
+              negocio_id: state.negocio.id,
+              cliente_id: cliente ? cliente.id : null,
+              produto_id: produtoId,
+              valor,
+              estado: state.saleStatus,
+            })
+            .select()
+            .single();
+          if (error) throw error;
+          createdSale = data;
+          state.vendas.unshift(createdSale);
+        }
+
+        if (state.saleStatus === 'divida' && cliente) {
+          const vencimento = isoDateOffset(0);
+          if (state.isDemo || !supabaseClient) {
+            state.dividas.unshift({
+              id: `dv-${Date.now()}`,
+              cliente_id: cliente.id,
+              venda_id: createdSale.id,
+              valor,
+              vencimento,
+              paga: false,
+            });
+          } else {
+            const { data: dvData, error: dvErr } = await supabaseClient
+              .from('dividas')
+              .insert({
+                negocio_id: state.negocio.id,
+                cliente_id: cliente.id,
+                venda_id: createdSale.id,
+                valor,
+                vencimento,
+                paga: false,
+              })
+              .select()
+              .single();
+            if (dvErr) throw dvErr;
+            state.dividas.unshift(dvData);
+          }
+        }
+
+        if (produtoId) {
+          const prod = getProdutoById(produtoId);
+          if (prod) {
+            const nextQty = Math.max(0, Number(prod.quantidade) - 1);
+            prod.quantidade = nextQty;
+            if (!state.isDemo && supabaseClient) {
+              await supabaseClient
+                .from('produtos')
+                .update({ quantidade: nextQty })
+                .eq('id', produtoId)
+                .eq('negocio_id', state.negocio.id);
+            }
+          }
+        }
+
+        e.target.reset();
+        document.getElementById('sale-modal').classList.add('hidden');
+        showToast(`Venda de ${formatMT(valor)} registada.`);
+        renderApp();
+      } catch (err) {
+        showToast(`Erro ao guardar venda: ${err.message}`);
+      }
+    });
+
+    renderBrand();
 
     if (supabaseClient) {
       supabaseClient.auth.onAuthStateChange((event) => {
         if (event === 'PASSWORD_RECOVERY') {
-          document.getElementById('auth-modal').classList.add('hidden');
-          document.getElementById('recovery-modal').classList.remove('hidden');
+          document.getElementById('auth-mode-tabs').classList.add('hidden');
+          document.getElementById('auth-form').classList.add('hidden');
+          document.getElementById('new-password-form').classList.remove('hidden');
+          document.getElementById('auth-modal').classList.remove('hidden');
         }
       });
 
